@@ -1,0 +1,44 @@
+================================================
+SmartCart Technologies
+ENVIRONMENT CONFIGURATION 
+================================================
+Environment     :DEVELOPMENT
+owner           :Development Team
+
+Application Details:
+-----------------------------------------------
+Application Name: SmartCart E-Commerce
+Application Version: 1.0.0
+Web Application   : Yes
+Application Port: 8080
+Maintenance Mode: Disabled
+
+SERVER  CONFIGURATION:
+------------------------------------------------
+  CPU Cores        : 2
+  Memory (GB)      : 4
+  Sever Instances  : 1
+  Debug Mode       : Enabled 
+  Backup           : Disabled
+
+  APPLICATION MODULES:
+  ------------------------------------------------
+  modules          : Products, Orders, Payments
+  primary Module   : Products
+
+   NETWORK CONFIGURATION:
+  ------------------------------------------------
+  Allowed Protocols: HTTP, HTTPS, TCP
+  
+  RELEASE INFORMATION:
+  ------------------------------------------------
+  Release Name     : Release-2026
+  Build Number     : 101
+  Stability        : Stable
+
+  ADDITIONAL  INFORMATION:
+  ------------------------------------------------
+  Metadata         : {"cost_center":1001,"department":"IT"}
+  Support Email    : Not Configured
+
+  =====================================================
