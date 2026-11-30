@@ -1,0 +1,68 @@
+# ==========================================
+# Terraform - AWS and Azure
+# ==========================================
+
+# Terraform provider and plugin directories
+**/.terraform/*
+
+# Terraform state files
+*.tfstate
+*.tfstate.*
+
+# Terraform state lock information
+.terraform.tfstate.lock.info
+
+# Terraform variable files (may contain secrets)
+*.tfvars
+*.tfvars.json
+
+# Terraform plan files
+*.tfplan
+*.plan
+tfplan
+
+# Terraform crash log files
+crash.log
+crash.*.log
+
+# Terraform override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Terraform CLI configuration
+.terraformrc
+terraform.rc
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+
+# AWS and Azure local credentials
+.aws/
+.azure/
+credentials.json
+
+# VS Code configuration
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Log and temporary files
+*.log
+*.tmp
+*.bak
+
+# Keep Terraform dependency lock files
+!.terraform.lock.hcl
+
+# Keep sample variable files
+!*.tfvars.example
