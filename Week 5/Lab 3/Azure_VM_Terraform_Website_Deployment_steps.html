@@ -1,0 +1,362 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Terraform Azure VM — Complete Hands-on Tutorial</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,sans-serif;color:#19304b;background:#f3f6fb}aside{position:fixed;inset:0 auto 0 0;width:265px;background:#14253e;color:white;padding:24px;overflow:auto}aside a{display:block;color:#cbdcf5;text-decoration:none;padding:7px 0;font-size:14px}aside a:hover{color:white}main{margin-left:265px;max-width:1250px;padding:32px}header.hero{background:linear-gradient(120deg,#172e59,#0078d4);color:white;padding:35px;border-radius:16px}h1{line-height:1.2;font-size:36px}h2{color:#164c87;border-bottom:2px solid #dce8f7;padding-bottom:12px}section{background:white;border:1px solid #dce5ef;border-radius:14px;padding:24px;margin:25px 0;scroll-margin-top:20px}details{border:1px solid #d8e3ef;border-radius:9px;margin:12px 0}summary{padding:14px;background:#edf5ff;font-weight:700;cursor:pointer;border-radius:9px}.inside{padding:16px}.code{position:relative;background:#142238;border-radius:9px;margin:12px 0}.code button{position:absolute;right:8px;top:8px;font-size:12px}pre{padding:18px 80px 18px 18px;overflow:auto;color:#dbeafe;font:14px/1.6 Consolas,monospace;white-space:pre}button{background:#1261ae;color:white;border:0;border-radius:6px;padding:9px 14px;cursor:pointer}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{padding:10px;border:1px solid #dce5ef;text-align:left}th{background:#e7f0fc}.scroll{overflow:auto}.flow{display:flex;align-items:center;flex-direction:column;background:#f4f8ff;padding:20px;border-radius:12px}.node{border:1px solid #82addb;background:white;padding:12px 30px;text-align:center;border-radius:9px;font-weight:700;width:min(100%,420px)}small{display:block;font-weight:400;color:#52667e}.arrow{font-size:24px;color:#0078d4}.warn{border-left:4px solid #d97706;background:#fff8e7;padding:14px}.panel{border:1px solid #b8d2ed;background:#f4f9ff;padding:20px;border-radius:10px}select{padding:8px;max-width:100%}iframe{width:100%;height:590px;border:1px solid #b8d2ed;border-radius:10px}.check{display:block;padding:7px;border-bottom:1px solid #e5edf7}progress{width:75%;accent-color:#00836a}a{color:#0865ba}.toolbar{margin:16px 0;display:flex;gap:8px;flex-wrap:wrap}@media(max-width:850px){aside{position:static;width:auto}main{margin:0;padding:12px}section{padding:14px}h1{font-size:28px}}@media print{aside,.toolbar,.code button,button{display:none}main{margin:0;padding:0}section{break-inside:auto;border:none}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:black;background:#eee}.code{background:#eee}header.hero{color:black;background:white}}</style></head><body><aside><h3>AZURE / TERRAFORM</h3><p>CompanyABC web lab</p><a href="#s0">Overview and architecture</a><a href="#s1">A · Prerequisites and authentication</a><a href="#s2">B · Project files</a><a href="#s3">C · Infrastructure resources</a><a href="#s4">D · Website source</a><a href="#s5">E · Cloud-init deployment</a><a href="#s6">F · Outputs and Git</a><a href="#s7">G · Execute Terraform</a><a href="#s8">H · Verify the deployment</a><a href="#s9">I · Maintain infrastructure</a><a href="#s10">J · Update application</a><a href="#s11">K · Stop, start, recreate and destroy</a><a href="#s12">L · Troubleshooting</a><a href="#s13">M · Command reference</a><a href="#s14">N · Practical checklist and references</a></aside><main><header class="hero"><small style="color:#dbeafe">INFRASTRUCTURE AS CODE • HANDS-ON LAB</small><h1>Provision an Azure VM and deploy a website with Terraform</h1><p>35 steps · VNet · Subnet · NSG · Ubuntu · Nginx · HTML/CSS/JS · Lifecycle</p></header><div class="toolbar"><button onclick="document.querySelectorAll('details').forEach(x=>x.open=true)">Expand all</button><button onclick="document.querySelectorAll('details').forEach(x=>x.open=false)">Collapse all</button><button onclick="document.querySelectorAll('details').forEach(x=>x.open=true);window.print()">Print / Save PDF</button></div><section id="s0"><h2>Overview and architecture</h2><p>CompanyABC wants to automate provisioning of a public static corporate website. We use Ubuntu 22.04, Nginx and a dedicated resource group in Central India.</p><div class="flow"><div class="node">Browser<small>HTTP TCP 80</small></div><span class="arrow">↓</span><div class="node">Static public IP<small>Standard SKU</small></div><span class="arrow">↓</span><div class="node">VNet 10.10.0.0/16<small>Resource group: RG-Terraform-Web</small></div><span class="arrow">↓</span><div class="node">Web-Subnet 10.10.1.0/24<small>NSG: HTTP public; SSH admin IP only</small></div><span class="arrow">↓</span><div class="node">Network interface<small>Dynamic private IP</small></div><span class="arrow">↓</span><div class="node">Ubuntu VM + managed OS disk<small>Nginx → HTML, CSS, JavaScript</small></div></div><div class="scroll"><table><thead><tr><th>Azure resource</th><th>Purpose</th><th>AWS comparison</th></tr></thead><tbody><tr><td>Resource group</td><td>Logical grouping</td><td>Resource Groups</td></tr><tr><td>VNet</td><td>Private network</td><td>VPC</td></tr><tr><td>Subnet</td><td>Network segment</td><td>Subnet</td></tr><tr><td>NSG</td><td>Stateful traffic filter</td><td>Security Group / NACL (conceptual)</td></tr><tr><td>Public IP</td><td>Internet endpoint</td><td>Elastic IP</td></tr><tr><td>NIC</td><td>Network attachment</td><td>ENI</td></tr><tr><td>VM</td><td>Compute</td><td>EC2</td></tr><tr><td>Managed disk</td><td>Block storage</td><td>EBS</td></tr><tr><td>Nginx</td><td>Web server</td><td>Nginx</td></tr></tbody></table></div><h3>Manual vs Terraform</h3><div class="scroll"><table><thead><tr><th>Manual</th><th>Terraform</th></tr></thead><tbody><tr><td>Create resource group, VNet, subnet, NSG, public IP, NIC and VM one by one</td><td>Write reusable HCL; init, validate, plan, apply</td></tr><tr><td>SSH, install Nginx, upload files</td><td>Cloud-init automates initial configuration</td></tr><tr><td>Repeat for each environment</td><td>Reuse configuration and separate state</td></tr></tbody></table></div></section><section id="s1"><h2>A · Prerequisites and authentication</h2><details open><summary>Step 1 — Verify tools</summary><div class="inside"><div class="scroll"><table><thead><tr><th>Tool</th><th>Command</th></tr></thead><tbody><tr><td>Terraform</td><td>terraform -version</td></tr><tr><td>Azure CLI</td><td>az version</td></tr><tr><td>VS Code</td><td>code --version</td></tr><tr><td>SSH</td><td>ssh -V</td></tr><tr><td>Azure subscription</td><td>az account show</td></tr></tbody></table></div><p><a href="https://developer.hashicorp.com/terraform/install">Install Terraform</a> · <a href="https://learn.microsoft.com/en-us/cli/azure/install-azure-cli">Install Azure CLI</a></p></div></details><details open><summary>Step 2 — Authenticate and select subscription</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>az login --use-device-code
+az account list --output table
+az account set --subscription &quot;YOUR-SUBSCRIPTION-ID&quot;
+az account show --output table
+az account show --query id -o tsv</pre></div><h3>PowerShell</h3><div class="code"><button onclick="copyCode(this)">Copy</button><pre>$env:ARM_SUBSCRIPTION_ID = az account show --query id -o tsv</pre></div><h3>Ubuntu Bash</h3><div class="code"><button onclick="copyCode(this)">Copy</button><pre>export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><pre>az provider show --namespace Microsoft.Compute --query registrationState -o tsv
+az provider show --namespace Microsoft.Network --query registrationState -o tsv
+# Only if needed and authorized:
+az provider register --namespace Microsoft.Compute
+az provider register --namespace Microsoft.Network</pre></div><p>AzureRM 4.x requires the subscription ID. Interactive Azure CLI authentication needs no client secret. Contributor at subscription scope is sufficient subject to policy; resource-group-only users must adapt the lab to an existing group and may need provider registration configured by an administrator.</p></div></details><details open><summary>Step 3 — Find public IP</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>Invoke-RestMethod -Uri &quot;https://api.ipify.org&quot;</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><pre>curl https://api.ipify.org</pre></div><p>Use your real IPv4 with /32. 203.0.113.25/32 is documentation-only.</p></div></details><details open><summary>Step 4 — Generate SSH keys</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>ssh-keygen -t rsa -b 4096</pre></div><p>Do not overwrite an existing key. Use your existing azure_terraform_key.pub if appropriate by setting ssh_public_key_path. Private key stays on your computer; only the .pub file is sent to Azure. On Windows: C:\Users\YourUserName\.ssh\id_rsa.pub. On Linux: ~/.ssh/id_rsa.pub.</p></div></details></section><section id="s2"><h2>B · Project files</h2><details open><summary>Step 5 — Create folder</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>mkdir Azure-VM-WebApp
+cd Azure-VM-WebApp
+code .</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><pre>Azure-VM-WebApp/
+  versions.tf
+  providers.tf
+  variables.tf
+  terraform.tfvars
+  main.tf
+  outputs.tf
+  cloud-init.yaml.tftpl
+  .gitignore
+  website/index.html
+  website/style.css
+  website/script.js</pre></div><p>All .tf files in the current directory form one root module; do not execute them separately.</p></div></details><details open><summary>Step 6 — versions.tf</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>terraform {
+  required_version = &quot;&gt;= 1.6.0&quot;
+  required_providers {
+    azurerm = {
+      source = &quot;hashicorp/azurerm&quot;
+      version = &quot;~&gt; 4.0&quot;
+    }
+  }
+}</pre></div><p>Terraform >=1.6; AzureRM ~>4.0 permits 4.x releases. The provider translates Terraform operations to Azure APIs.</p></div></details><details open><summary>Step 7 — providers.tf</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>provider &quot;azurerm&quot; {
+  features {}
+}</pre></div><p>features is required; authentication is supplied through Azure CLI and environment.</p></div></details><details open><summary>Step 8 — variables.tf</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>variable &quot;resource_group_name&quot; {
+  description = &quot;Resource group name&quot;
+  type = string
+}
+
+variable &quot;location&quot; {
+  description = &quot;Deployment region&quot;
+  type = string
+  default = &quot;centralindia&quot;
+}
+
+variable &quot;vnet_name&quot; {
+  description = &quot;Virtual network name&quot;
+  type = string
+}
+
+variable &quot;vnet_address_space&quot; {
+  description = &quot;VNet CIDR ranges&quot;
+  type = list(string)
+}
+
+variable &quot;subnet_name&quot; {
+  description = &quot;Web subnet name&quot;
+  type = string
+}
+
+variable &quot;subnet_address_prefixes&quot; {
+  description = &quot;Subnet CIDR ranges&quot;
+  type = list(string)
+}
+
+variable &quot;nsg_name&quot; {
+  description = &quot;Security group name&quot;
+  type = string
+}
+
+variable &quot;vm_name&quot; {
+  description = &quot;Virtual machine name&quot;
+  type = string
+}
+
+variable &quot;vm_size&quot; {
+  description = &quot;VM SKU&quot;
+  type = string
+  default = &quot;Standard_B2s&quot;
+}
+
+variable &quot;admin_username&quot; {
+  description = &quot;Linux login user&quot;
+  type = string
+  default = &quot;azureuser&quot;
+}
+
+variable &quot;admin_ip_cidr&quot; {
+  description = &quot;Administrator public IPv4 CIDR&quot;
+  type = string
+}
+
+variable &quot;ssh_public_key_path&quot; {
+  description = &quot;Public SSH key path&quot;
+  type = string
+  default = &quot;~/.ssh/id_rsa.pub&quot;
+}
+
+variable &quot;tags&quot; {
+  description = &quot;Resource metadata&quot;
+  type = map(string)
+  default = {}
+}</pre></div><div class="scroll"><table><thead><tr><th>Type</th><th>Meaning</th></tr></thead><tbody><tr><td>string</td><td>Single text value</td></tr><tr><td>list(string)</td><td>Collection of CIDR strings</td></tr><tr><td>map(string)</td><td>Key-value tags</td></tr></tbody></table></div></div></details><details open><summary>Step 9 — terraform.tfvars</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>resource_group_name = &quot;RG-Terraform-Web&quot;
+location = &quot;centralindia&quot;
+vnet_name = &quot;CompanyABC-VNet&quot;
+vnet_address_space = [&quot;10.10.0.0/16&quot;]
+subnet_name = &quot;Web-Subnet&quot;
+subnet_address_prefixes = [&quot;10.10.1.0/24&quot;]
+nsg_name = &quot;CompanyABC-Web-NSG&quot;
+vm_name = &quot;CompanyABC-Web-VM&quot;
+vm_size = &quot;Standard_B2s&quot;
+admin_username = &quot;azureuser&quot;
+admin_ip_cidr = &quot;203.0.113.25/32&quot;
+ssh_public_key_path = &quot;~/.ssh/id_rsa.pub&quot;
+tags = {
+  Environment = &quot;Development&quot;
+  Project = &quot;CompanyABC-Website&quot;
+  ManagedBy = &quot;Terraform&quot;
+}</pre></div><p class="warn">Replace the example admin IP and confirm the public key path. VM size is subject to region, quota and policy.</p><p>variables.tf declares inputs; terraform.tfvars supplies values.</p></div></details></section><section id="s3"><h2>C · Infrastructure resources</h2><p>Step 10: place all eight blocks into the same main.tf file in sequence. The complete source is also in the companion ZIP.</p><details open><summary>Step 10.1 — Resource group</summary><div class="inside"><p>Groups resources and supplies name and location references. Tags identify project ownership.</p><div class="code"><button onclick="copyCode(this)">Copy</button><pre>resource &quot;azurerm_resource_group&quot; &quot;web_rg&quot; {
+  name = var.resource_group_name
+  location = var.location
+  tags = var.tags
+}</pre></div></div></details><details open><summary>Step 10.2 — Virtual network</summary><div class="inside"><p>The Azure equivalent of an AWS VPC. A /16 has 65,536 IPv4 addresses before reservations and subnet allocation. References establish implicit dependencies.</p><div class="code"><button onclick="copyCode(this)">Copy</button><pre>resource &quot;azurerm_virtual_network&quot; &quot;web_vnet&quot; {
+  name = var.vnet_name
+  address_space = var.vnet_address_space
+  location = azurerm_resource_group.web_rg.location
+  resource_group_name = azurerm_resource_group.web_rg.name
+  tags = var.tags
+}</pre></div></div></details><details open><summary>Step 10.3 — Subnet</summary><div class="inside"><p>A /24 contains 256 addresses; Azure reserves five. A separate database subnet 10.10.2.0/24 could be added later.</p><div class="code"><button onclick="copyCode(this)">Copy</button><pre>resource &quot;azurerm_subnet&quot; &quot;web_subnet&quot; {
+  name = var.subnet_name
+  resource_group_name = azurerm_resource_group.web_rg.name
+  virtual_network_name = azurerm_virtual_network.web_vnet.name
+  address_prefixes = var.subnet_address_prefixes
+}</pre></div></div></details><details open><summary>Step 10.4 — Network security group</summary><div class="inside"><p>Stateful filtering. Lower priority numbers win. HTTP is public; SSH from the internet is restricted to the administrator CIDR. Default VNet inbound traffic remains permitted.</p><div class="code"><button onclick="copyCode(this)">Copy</button><pre>resource &quot;azurerm_network_security_group&quot; &quot;web_nsg&quot; {
+  name = var.nsg_name
+  location = azurerm_resource_group.web_rg.location
+  resource_group_name = azurerm_resource_group.web_rg.name
+  security_rule {
+    name = &quot;Allow-HTTP&quot;
+    priority = 100
+    direction = &quot;Inbound&quot;
+    access = &quot;Allow&quot;
+    protocol = &quot;Tcp&quot;
+    source_port_range = &quot;*&quot;
+    destination_port_range = &quot;80&quot;
+    source_address_prefix = &quot;Internet&quot;
+    destination_address_prefix = &quot;*&quot;
+  }
+  security_rule {
+    name = &quot;Allow-SSH&quot;
+    priority = 110
+    direction = &quot;Inbound&quot;
+    access = &quot;Allow&quot;
+    protocol = &quot;Tcp&quot;
+    source_port_range = &quot;*&quot;
+    destination_port_range = &quot;22&quot;
+    source_address_prefix = var.admin_ip_cidr
+    destination_address_prefix = &quot;*&quot;
+  }
+  tags = var.tags
+}</pre></div></div></details><details open><summary>Step 10.5 — NSG association</summary><div class="inside"><p>Creating an NSG alone does not protect a subnet. This resource links the two IDs.</p><div class="code"><button onclick="copyCode(this)">Copy</button><pre>resource &quot;azurerm_subnet_network_security_group_association&quot; &quot;web_nsg_assoc&quot; {
+  subnet_id = azurerm_subnet.web_subnet.id
+  network_security_group_id = azurerm_network_security_group.web_nsg.id
+}</pre></div></div></details><details open><summary>Step 10.6 — Public IP</summary><div class="inside"><p>Standard static public IPv4 remains allocated while the IP resource is retained. Interpolation builds a name using the VM name.</p><div class="code"><button onclick="copyCode(this)">Copy</button><pre>resource &quot;azurerm_public_ip&quot; &quot;web_ip&quot; {
+  name = &quot;${var.vm_name}-PIP&quot;
+  location = azurerm_resource_group.web_rg.location
+  resource_group_name = azurerm_resource_group.web_rg.name
+  allocation_method = &quot;Static&quot;
+  sku = &quot;Standard&quot;
+  tags = var.tags
+}</pre></div></div></details><details open><summary>Step 10.7 — Network interface</summary><div class="inside"><p>Connects VM to subnet. Azure dynamically assigns a private address and maps the public IP to this NIC.</p><div class="code"><button onclick="copyCode(this)">Copy</button><pre>resource &quot;azurerm_network_interface&quot; &quot;web_nic&quot; {
+  name = &quot;${var.vm_name}-NIC&quot;
+  location = azurerm_resource_group.web_rg.location
+  resource_group_name = azurerm_resource_group.web_rg.name
+  ip_configuration {
+    name = &quot;internal&quot;
+    subnet_id = azurerm_subnet.web_subnet.id
+    private_ip_address_allocation = &quot;Dynamic&quot;
+    public_ip_address_id = azurerm_public_ip.web_ip.id
+  }
+  tags = var.tags
+}</pre></div></div></details><details open><summary>Step 10.8 — Linux VM</summary><div class="inside"><p>Creates Ubuntu 22.04 Gen2, Standard SSD OS disk, SSH-only authentication and startup configuration. Explicit depends_on ensures NSG association precedes creation.</p><div class="code"><button onclick="copyCode(this)">Copy</button><pre>resource &quot;azurerm_linux_virtual_machine&quot; &quot;web_vm&quot; {
+  name = var.vm_name
+  location = azurerm_resource_group.web_rg.location
+  resource_group_name = azurerm_resource_group.web_rg.name
+  size = var.vm_size
+  admin_username = var.admin_username
+  disable_password_authentication = true
+  network_interface_ids = [azurerm_network_interface.web_nic.id]
+  admin_ssh_key {
+    username = var.admin_username
+    public_key = file(pathexpand(var.ssh_public_key_path))
+  }
+  os_disk {
+    caching = &quot;ReadWrite&quot;
+    storage_account_type = &quot;StandardSSD_LRS&quot;
+  }
+  source_image_reference {
+    publisher = &quot;Canonical&quot;
+    offer = &quot;0001-com-ubuntu-server-jammy&quot;
+    sku = &quot;22_04-lts-gen2&quot;
+    version = &quot;latest&quot;
+  }
+  custom_data = base64encode(templatefile(&quot;${path.module}/cloud-init.yaml.tftpl&quot;, {
+    html_base64 = filebase64(&quot;${path.module}/website/index.html&quot;)
+    css_base64 = filebase64(&quot;${path.module}/website/style.css&quot;)
+    js_base64 = filebase64(&quot;${path.module}/website/script.js&quot;)
+  }))
+  depends_on = [azurerm_subnet_network_security_group_association.web_nsg_assoc]
+  tags = var.tags
+}</pre></div></div></details><div class="scroll"><table><thead><tr><th>NSG priority</th><th>Rule</th><th>Source</th><th>Port</th></tr></thead><tbody><tr><td>100</td><td>Allow HTTP</td><td>Internet</td><td>80</td></tr><tr><td>110</td><td>Allow SSH</td><td>Admin IP</td><td>22</td></tr><tr><td>65000</td><td>AllowVNetInBound</td><td>VirtualNetwork</td><td>All</td></tr><tr><td>65001</td><td>AllowAzureLoadBalancerInBound</td><td>AzureLoadBalancer</td><td>All</td></tr><tr><td>65500</td><td>DenyAllInBound</td><td>Any</td><td>All</td></tr></tbody></table></div><h3>Interactive NSG simulator</h3><div class="panel"><label>Source <select id="src" onchange="nsg()"><option value="internet">Other internet user</option><option value="admin">Admin IP</option><option value="vnet">Virtual network</option></select></label> <label>Port <select id="port" onchange="nsg()"><option>80</option><option>22</option><option>3389</option><option>1433</option></select></label><p id="nsgResult"></p><small>Illustrative; an allowed port still requires a listening service.</small></div><div class="scroll"><table><thead><tr><th>Function</th><th>Purpose</th></tr></thead><tbody><tr><td>file()</td><td>Read text file</td></tr><tr><td>pathexpand()</td><td>Expand home directory</td></tr><tr><td>filebase64()</td><td>Read binary file as Base64</td></tr><tr><td>templatefile()</td><td>Substitute template values</td></tr><tr><td>base64encode()</td><td>Encode final cloud-init</td></tr><tr><td>path.module</td><td>Module directory</td></tr></tbody></table></div><p>Base64 is not encryption. Never embed secrets in custom data.</p></section><section id="s4"><h2>D · Website source</h2><details open><summary>Step 11 — website/index.html</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+&lt;title&gt;CompanyABC Cloud Solutions&lt;/title&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;&lt;h2&gt;CompanyABC&lt;/h2&gt;&lt;nav&gt;&lt;a href=&quot;#home&quot;&gt;Home&lt;/a&gt;&lt;a href=&quot;#services&quot;&gt;Services&lt;/a&gt;&lt;a href=&quot;#contact&quot;&gt;Contact&lt;/a&gt;&lt;/nav&gt;&lt;/header&gt;
+&lt;section id=&quot;home&quot; class=&quot;hero&quot;&gt;
+&lt;span class=&quot;badge&quot;&gt;AZURE CLOUD DEPLOYMENT&lt;/span&gt;
+&lt;h1&gt;Welcome to CompanyABC&lt;/h1&gt;
+&lt;p&gt;Infrastructure provisioned using Terraform. Website hosted on Azure Virtual Machine.&lt;/p&gt;
+&lt;button onclick=&quot;showMessage()&quot;&gt;Verify Application&lt;/button&gt;&lt;p id=&quot;message&quot;&gt;&lt;/p&gt;
+&lt;/section&gt;
+&lt;section id=&quot;services&quot; class=&quot;services&quot;&gt;&lt;h2&gt;Our Services&lt;/h2&gt;&lt;div class=&quot;cards&quot;&gt;
+&lt;article&gt;&lt;h3&gt;Cloud Infrastructure&lt;/h3&gt;&lt;p&gt;Scalable Azure solutions.&lt;/p&gt;&lt;/article&gt;
+&lt;article&gt;&lt;h3&gt;Infrastructure as Code&lt;/h3&gt;&lt;p&gt;Automation using Terraform.&lt;/p&gt;&lt;/article&gt;
+&lt;article&gt;&lt;h3&gt;Web Applications&lt;/h3&gt;&lt;p&gt;Modern application deployment.&lt;/p&gt;&lt;/article&gt;
+&lt;/div&gt;&lt;/section&gt;&lt;footer id=&quot;contact&quot;&gt;CompanyABC | Powered by Azure and Terraform&lt;/footer&gt;
+&lt;script src=&quot;script.js&quot;&gt;&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;</pre></div><p>HTML defines the navigation, hero, service cards, button and footer. The link and script tags reference the other two files.</p></div></details><details open><summary>Step 12 — website/style.css</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial,sans-serif; background: #f1f5f9; color: #172554; }
+header { background: #0f172a; color: white; padding: 15px 6%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+nav a { color:white; text-decoration:none; margin:10px; }
+.hero { padding:75px 20px; text-align:center; background:linear-gradient(135deg,#0078d4,#172554); color:white; }
+.badge { background:#ffffff25; padding:8px 15px; border-radius:20px; font-size:12px; }
+.hero h1 { font-size:42px; }
+button { background:white; color:#0078d4; padding:14px 25px; border:none; border-radius:6px; cursor:pointer; font-weight:bold; }
+button:hover { background:#dbeafe; }
+.services { padding:35px 6%; text-align:center; }
+.cards { display:flex; flex-wrap:wrap; gap:20px; justify-content:center; }
+article { background:white; padding:25px; width:260px; border-radius:10px; box-shadow:0 4px 12px #00000012; }
+footer { background:#0f172a; color:white; padding:22px; text-align:center; }</pre></div><p>CSS controls layout, typography, gradient, responsive cards and hover effect.</p></div></details><details open><summary>Step 13 — website/script.js</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>function showMessage() {
+  document.getElementById(&quot;message&quot;).textContent = &quot;Success! Your Azure VM website is running.&quot;;
+}</pre></div><p>Clicking the button changes the message using the DOM.</p></div></details><h3>Working local preview</h3><iframe title="Website preview" sandbox="allow-scripts" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+&lt;title&gt;CompanyABC Cloud Solutions&lt;/title&gt;
+&lt;style&gt;* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial,sans-serif; background: #f1f5f9; color: #172554; }
+header { background: #0f172a; color: white; padding: 15px 6%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+nav a { color:white; text-decoration:none; margin:10px; }
+.hero { padding:75px 20px; text-align:center; background:linear-gradient(135deg,#0078d4,#172554); color:white; }
+.badge { background:#ffffff25; padding:8px 15px; border-radius:20px; font-size:12px; }
+.hero h1 { font-size:42px; }
+button { background:white; color:#0078d4; padding:14px 25px; border:none; border-radius:6px; cursor:pointer; font-weight:bold; }
+button:hover { background:#dbeafe; }
+.services { padding:35px 6%; text-align:center; }
+.cards { display:flex; flex-wrap:wrap; gap:20px; justify-content:center; }
+article { background:white; padding:25px; width:260px; border-radius:10px; box-shadow:0 4px 12px #00000012; }
+footer { background:#0f172a; color:white; padding:22px; text-align:center; }&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;&lt;h2&gt;CompanyABC&lt;/h2&gt;&lt;nav&gt;&lt;a href=&quot;#home&quot;&gt;Home&lt;/a&gt;&lt;a href=&quot;#services&quot;&gt;Services&lt;/a&gt;&lt;a href=&quot;#contact&quot;&gt;Contact&lt;/a&gt;&lt;/nav&gt;&lt;/header&gt;
+&lt;section id=&quot;home&quot; class=&quot;hero&quot;&gt;
+&lt;span class=&quot;badge&quot;&gt;AZURE CLOUD DEPLOYMENT&lt;/span&gt;
+&lt;h1&gt;Welcome to CompanyABC&lt;/h1&gt;
+&lt;p&gt;Infrastructure provisioned using Terraform. Website hosted on Azure Virtual Machine.&lt;/p&gt;
+&lt;button onclick=&quot;showMessage()&quot;&gt;Verify Application&lt;/button&gt;&lt;p id=&quot;message&quot;&gt;&lt;/p&gt;
+&lt;/section&gt;
+&lt;section id=&quot;services&quot; class=&quot;services&quot;&gt;&lt;h2&gt;Our Services&lt;/h2&gt;&lt;div class=&quot;cards&quot;&gt;
+&lt;article&gt;&lt;h3&gt;Cloud Infrastructure&lt;/h3&gt;&lt;p&gt;Scalable Azure solutions.&lt;/p&gt;&lt;/article&gt;
+&lt;article&gt;&lt;h3&gt;Infrastructure as Code&lt;/h3&gt;&lt;p&gt;Automation using Terraform.&lt;/p&gt;&lt;/article&gt;
+&lt;article&gt;&lt;h3&gt;Web Applications&lt;/h3&gt;&lt;p&gt;Modern application deployment.&lt;/p&gt;&lt;/article&gt;
+&lt;/div&gt;&lt;/section&gt;&lt;footer id=&quot;contact&quot;&gt;CompanyABC | Powered by Azure and Terraform&lt;/footer&gt;
+&lt;script&gt;function showMessage() {
+  document.getElementById(&quot;message&quot;).textContent = &quot;Success! Your Azure VM website is running.&quot;;
+}&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><p>Offline preview only; not connected to Azure.</p></section><section id="s5"><h2>E · Cloud-init deployment</h2><details open><summary>Step 14 — cloud-init.yaml.tftpl</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>#cloud-config
+package_update: true
+packages:
+  - nginx
+write_files:
+  - path: /var/www/html/index.html
+    permissions: &#x27;0644&#x27;
+    encoding: b64
+    content: ${html_base64}
+  - path: /var/www/html/style.css
+    permissions: &#x27;0644&#x27;
+    encoding: b64
+    content: ${css_base64}
+  - path: /var/www/html/script.js
+    permissions: &#x27;0644&#x27;
+    encoding: b64
+    content: ${js_base64}
+runcmd:
+  - [systemctl, enable, nginx]
+  - [systemctl, restart, nginx]</pre></div><div class="flow"><div class="node">HTML / CSS / JS<small>Source files</small></div><span class="arrow">↓</span><div class="node">templatefile + filebase64<small>Build startup configuration</small></div><span class="arrow">↓</span><div class="node">custom_data<small>Azure VM provisioning</small></div><span class="arrow">↓</span><div class="node">cloud-init<small>Install Nginx and decode files</small></div><span class="arrow">↓</span><div class="node">/var/www/html<small>Website on port 80</small></div></div><div class="scroll"><table><thead><tr><th>Directive</th><th>Purpose</th></tr></thead><tbody><tr><td>package_update</td><td>Refresh package repository</td></tr><tr><td>packages</td><td>Install nginx</td></tr><tr><td>write_files</td><td>Write files to web root</td></tr><tr><td>0644</td><td>Owner read/write; others read</td></tr><tr><td>encoding: b64</td><td>Decode Base64</td></tr><tr><td>systemctl enable</td><td>Start on boot</td></tr><tr><td>systemctl restart</td><td>Restart Nginx</td></tr></tbody></table></div><p>Cloud-init runs on initial boot; Azure provisioning may finish first. Custom data is limited in size; larger applications should use artifacts or CI/CD.</p></div></details></section><section id="s6"><h2>F · Outputs and Git</h2><details open><summary>Step 15 — outputs.tf</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>output &quot;resource_group_name&quot; {
+  description = &quot;Created resource group&quot;
+  value = azurerm_resource_group.web_rg.name
+}
+
+output &quot;vm_name&quot; {
+  description = &quot;Virtual machine name&quot;
+  value = azurerm_linux_virtual_machine.web_vm.name
+}
+
+output &quot;public_ip_address&quot; {
+  description = &quot;VM public IP&quot;
+  value = azurerm_public_ip.web_ip.ip_address
+}
+
+output &quot;private_ip_address&quot; {
+  description = &quot;VM private IP&quot;
+  value = azurerm_network_interface.web_nic.private_ip_address
+}
+
+output &quot;website_url&quot; {
+  description = &quot;Application URL&quot;
+  value = &quot;http://${azurerm_public_ip.web_ip.ip_address}&quot;
+}
+
+output &quot;ssh_command&quot; {
+  description = &quot;SSH command&quot;
+  value = &quot;ssh ${var.admin_username}@${azurerm_public_ip.web_ip.ip_address}&quot;
+}</pre></div><p>Outputs expose public/private IP, resource group, VM name, SSH command and website URL.</p></div></details><details open><summary>Step 16 — .gitignore</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform.tfvars
+crash.log
+crash.*.log
+*.pem
+*.key</pre></div><p>Keep .terraform.lock.hcl under version control. State and plan files may contain sensitive data.</p></div></details></section><section id="s7"><h2>G · Execute Terraform</h2><details open><summary>Step 17 — Lifecycle</summary><div class="inside"><div class="flow"><div class="node">init<small>Download provider</small></div><span class="arrow">↓</span><div class="node">fmt / validate<small>Format and check</small></div><span class="arrow">↓</span><div class="node">plan<small>Preview</small></div><span class="arrow">↓</span><div class="node">apply<small>Provision</small></div><span class="arrow">↓</span><div class="node">output<small>Inspect</small></div><span class="arrow">↓</span><div class="node">destroy<small>Remove when finished</small></div></div></div></details><details open><summary>Step 18 — Initialize</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>terraform init</pre></div><p>Creates .terraform/ and .terraform.lock.hcl. Do not create them manually.</p></div></details><details open><summary>Step 19 — Format</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>terraform fmt</pre></div></div></details><details open><summary>Step 20 — Validate</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>terraform validate</pre></div><p>Expected: Success! The configuration is valid. Validation does not verify cloud capacity or permissions.</p></div></details><details open><summary>Step 21 — Preview</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>terraform plan -out=web.tfplan</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><pre>Plan: 8 to add, 0 to change, 0 to destroy.</pre></div><div class="scroll"><table><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>+</td><td>Create</td></tr><tr><td>~</td><td>Update</td></tr><tr><td>-</td><td>Destroy</td></tr><tr><td>-/+</td><td>Destroy then recreate</td></tr><tr><td>+/-</td><td>Create then destroy</td></tr></tbody></table></div></div></details><details open><summary>Step 22 — Apply</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>terraform apply web.tfplan</pre></div><p>A saved plan applies without another interactive confirmation. Alternatively run terraform apply and type yes after reviewing.</p><div class="flow"><div class="node">Resource group<small>Parent</small></div><span class="arrow">↓</span><div class="node">VNet → subnet<small>NSG association</small></div><span class="arrow">↓</span><div class="node">Public IP + subnet<small>NIC</small></div><span class="arrow">↓</span><div class="node">NIC + NSG association<small>VM</small></div></div><div class="code"><button onclick="copyCode(this)">Copy</button><pre>Apply complete! Resources: 8 added, 0 changed, 0 destroyed.
+private_ip_address = &quot;10.10.1.4&quot;
+public_ip_address = &quot;203.0.113.80&quot;
+website_url = &quot;http://203.0.113.80&quot;</pre></div><p>Illustrative output; actual IPs differ. Azure also creates a managed OS disk.</p></div></details></section><section id="s8"><h2>H · Verify the deployment</h2><details open><summary>Step 23 — Inspect Azure Portal</summary><div class="inside"><p>Open <a href="https://portal.azure.com">Azure Portal</a> → Resource groups → RG-Terraform-Web. Verify VNet, NSG, PIP, NIC, VM and managed disk. Subnet is inside VNet; association is a relationship.</p></div></details><details open><summary>Step 24 — Open website</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>terraform output -raw website_url</pre></div><p>Open the actual HTTP URL in browser. Cloud-init may still be running.</p></div></details><details open><summary>Step 25 — SSH and verify</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>terraform output -raw ssh_command
+ssh azureuser@YOUR-PUBLIC-IP</pre></div><p>If using a custom key, add -i with the private key path (not .pub). Verify host fingerprint using a trusted Azure channel before accepting.</p><div class="code"><button onclick="copyCode(this)">Copy</button><pre>sudo cloud-init status --wait
+sudo systemctl status nginx --no-pager
+ls -l /var/www/html/
+curl http://localhost
+exit</pre></div></div></details></section><section id="s9"><h2>I · Maintain infrastructure</h2><details open><summary>Step 26 — State</summary><div class="inside"><div class="flow"><div class="node">Configuration<small>Desired state</small></div><span class="arrow">↓</span><div class="node">terraform.tfstate<small>Resource identity and attributes</small></div><span class="arrow">↓</span><div class="node">Azure APIs<small>Observed infrastructure</small></div><span class="arrow">↓</span><div class="node">Plan<small>Compare and reconcile</small></div></div><div class="code"><button onclick="copyCode(this)">Copy</button><pre>terraform state list
+terraform state show azurerm_linux_virtual_machine.web_vm
+terraform output</pre></div><p>Do not delete or manually edit state to remove resources. Use secured Azure Blob remote backend with locking for teams.</p></div></details><details open><summary>Step 27 — Idempotency</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>terraform plan
+terraform apply</pre></div><p>Expected: No changes if configuration and remote resources match.</p></div></details><details open><summary>Step 28 — Resize VM</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>vm_size = &quot;Standard_B2ms&quot;</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><pre>terraform plan
+terraform apply</pre></div><p>Typical result: 0 add, 1 change, 0 destroy. Resize may restart or deallocate and depends on SKU compatibility.</p></div></details><div class="panel"><h3>Lifecycle simulator</h3><label>Desired VM size <select id="size" onchange="sim()"><option>Standard_B2s</option><option>Standard_B2ms</option><option>Standard_D2s_v5</option></select></label><p id="actual"></p><p id="plan"></p><button onclick="current=document.getElementById('size').value;sim()">Apply</button> <button onclick="current=null;sim()">Destroy</button><p><small>Offline simulation only.</small></p></div><details open><summary>Step 29 — Update NSG when public IP changes</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>admin_ip_cidr = &quot;YOUR-NEW-PUBLIC-IP/32&quot;</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><pre>terraform plan
+terraform apply</pre></div><p>Normally updates the NSG without replacing VM.</p></div></details></section><section id="s10"><h2>J · Update application</h2><details open><summary>Step 30 — Terraform-based update</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>&lt;h1&gt;Welcome to CompanyABC - Version 2&lt;/h1&gt;</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><pre>terraform plan</pre></div><p class="warn">Changing embedded website content changes custom_data and can force VM replacement (1 add, 1 destroy). Do not apply if the VM contains important data.</p></div></details><details open><summary>Step 31 — SCP deployment without VM replacement</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>scp website/index.html website/style.css website/script.js azureuser@YOUR-PUBLIC-IP:/tmp/
+ssh azureuser@YOUR-PUBLIC-IP</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><pre>sudo cp /tmp/index.html /var/www/html/
+sudo cp /tmp/style.css /var/www/html/
+sudo cp /tmp/script.js /var/www/html/
+exit</pre></div><p>Refresh with Ctrl+F5. Static files do not normally require Nginx restart. Add -i PRIVATE_KEY if needed.</p><p><b>Important:</b> use a separate working copy of website files for SCP releases, keeping the Terraform bootstrap files unchanged; otherwise a later plan may still replace the VM. For ongoing releases separate Terraform bootstrap from application CI/CD.</p><div class="scroll"><table><thead><tr><th>Terraform</th><th>SCP / CI/CD</th></tr></thead><tbody><tr><td>Provision VM and web server</td><td>Deploy releases</td></tr><tr><td>Initial custom data</td><td>Frequent updates</td></tr><tr><td>May replace VM</td><td>No VM replacement needed</td></tr></tbody></table></div></div></details></section><section id="s11"><h2>K · Stop, start, recreate and destroy</h2><details open><summary>Step 32 — Power operations</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>az vm deallocate --resource-group RG-Terraform-Web --name CompanyABC-Web-VM
+az vm start --resource-group RG-Terraform-Web --name CompanyABC-Web-VM
+az vm restart --resource-group RG-Terraform-Web --name CompanyABC-Web-VM
+az vm get-instance-view --resource-group RG-Terraform-Web --name CompanyABC-Web-VM --query &quot;instanceView.statuses[].displayStatus&quot; --output table</pre></div><p>Deallocate stops compute charges in general; disk and public IP charges can continue.</p></div></details><details open><summary>Step 33 — Replace only VM</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>terraform plan -replace=&quot;azurerm_linux_virtual_machine.web_vm&quot; -out=replace.tfplan
+terraform apply replace.tfplan</pre></div><p>Review first. Network resources should remain if no other changes are required. VM local data can be lost.</p></div></details><details open><summary>Step 34 — Destroy all lab resources</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>terraform plan -destroy
+terraform destroy</pre></div><p>Review and confirm yes. Expected 8 resources to destroy if unchanged. Use a dedicated resource group only.</p><div class="flow"><div class="node">VM<small>Remove compute</small></div><span class="arrow">↓</span><div class="node">NIC<small>Detach networking</small></div><span class="arrow">↓</span><div class="node">Public IP + NSG association<small>Release links</small></div><span class="arrow">↓</span><div class="node">Subnet + NSG<small>Remove network controls</small></div><span class="arrow">↓</span><div class="node">VNet<small>Remove network</small></div><span class="arrow">↓</span><div class="node">Resource group<small>Remove grouping</small></div></div></div></details><details open><summary>Step 35 — Recreate</summary><div class="inside"><div class="code"><button onclick="copyCode(this)">Copy</button><pre>terraform plan
+terraform apply</pre></div><p>Keep configuration and state safely. The new public IP may differ.</p></div></details></section><section id="s12"><h2>L · Troubleshooting</h2><div class="scroll"><table><thead><tr><th>Problem</th><th>Resolution</th></tr></thead><tbody><tr><td>No subscription</td><td>az account list -o table</td></tr><tr><td>Subscription ID missing</td><td>Set ARM_SUBSCRIPTION_ID</td></tr><tr><td>AuthorizationFailed</td><td>Check Azure RBAC and policy</td></tr><tr><td>MissingSubscriptionRegistration</td><td>Ask authorized admin to register provider</td></tr><tr><td>SkuNotAvailable / AllocationFailed</td><td>Choose supported size or region</td></tr><tr><td>SSH timeout</td><td>Check NSG and current public IP</td></tr><tr><td>Permission denied (publickey)</td><td>Verify username and private key</td></tr><tr><td>Website unavailable</td><td>Check cloud-init, Nginx, HTTP NSG</td></tr><tr><td>Invalid function argument</td><td>Check local file paths</td></tr><tr><td>Already exists</td><td>Use unique names or import correctly</td></tr><tr><td>VM replacement</td><td>Inspect custom_data and immutable changes</td></tr></tbody></table></div><div class="code"><button onclick="copyCode(this)">Copy</button><pre>az vm list-skus --location centralindia --resource-type virtualMachines --output table
+az vm list-usage --location centralindia --output table</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><pre>sudo cloud-init status --long
+sudo tail -n 100 /var/log/cloud-init-output.log
+sudo tail -n 100 /var/log/cloud-init.log
+sudo nginx -t
+sudo systemctl status nginx --no-pager
+sudo systemctl restart nginx</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><pre>Test-NetConnection -ComputerName YOUR-PUBLIC-IP -Port 80</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><pre>curl -I http://YOUR-PUBLIC-IP</pre></div></section><section id="s13"><h2>M · Command reference</h2><div class="scroll"><table><thead><tr><th>Command</th><th>Purpose</th></tr></thead><tbody><tr><td>terraform init</td><td>Initialize</td></tr><tr><td>terraform init -upgrade</td><td>Upgrade within constraints</td></tr><tr><td>terraform fmt</td><td>Format</td></tr><tr><td>terraform validate</td><td>Validate</td></tr><tr><td>terraform plan</td><td>Preview</td></tr><tr><td>terraform plan -out=web.tfplan</td><td>Save plan</td></tr><tr><td>terraform apply</td><td>Create or update</td></tr><tr><td>terraform apply web.tfplan</td><td>Apply saved plan</td></tr><tr><td>terraform show</td><td>Inspect state</td></tr><tr><td>terraform state list</td><td>List resources</td></tr><tr><td>terraform output</td><td>Show outputs</td></tr><tr><td>terraform plan -destroy</td><td>Preview destruction</td></tr><tr><td>terraform destroy</td><td>Remove resources</td></tr><tr><td>terraform plan -replace=&quot;azurerm_linux_virtual_machine.web_vm&quot;</td><td>Preview replacement</td></tr></tbody></table></div></section><section id="s14"><h2>N · Practical checklist and references</h2><progress id="progress" max="22" value="0"></progress> <span id="count">0 / 22</span><div id="checks"><label class="check"><input type="checkbox" onchange="check()"> Authenticate and select subscription</label><label class="check"><input type="checkbox" onchange="check()"> Set ARM_SUBSCRIPTION_ID</label><label class="check"><input type="checkbox" onchange="check()"> Prepare SSH key pair</label><label class="check"><input type="checkbox" onchange="check()"> Create project folder</label><label class="check"><input type="checkbox" onchange="check()"> Create versions.tf and providers.tf</label><label class="check"><input type="checkbox" onchange="check()"> Create variables.tf and terraform.tfvars</label><label class="check"><input type="checkbox" onchange="check()"> Create eight main.tf resources</label><label class="check"><input type="checkbox" onchange="check()"> Create website files</label><label class="check"><input type="checkbox" onchange="check()"> Create cloud-init template</label><label class="check"><input type="checkbox" onchange="check()"> Create outputs.tf and .gitignore</label><label class="check"><input type="checkbox" onchange="check()"> Initialize and validate</label><label class="check"><input type="checkbox" onchange="check()"> Review plan</label><label class="check"><input type="checkbox" onchange="check()"> Apply</label><label class="check"><input type="checkbox" onchange="check()"> Verify Azure resources</label><label class="check"><input type="checkbox" onchange="check()"> Open website</label><label class="check"><input type="checkbox" onchange="check()"> SSH and verify Nginx</label><label class="check"><input type="checkbox" onchange="check()"> Demonstrate idempotency</label><label class="check"><input type="checkbox" onchange="check()"> Modify NSG or VM size</label><label class="check"><input type="checkbox" onchange="check()"> Update website via SCP</label><label class="check"><input type="checkbox" onchange="check()"> Deallocate and restart</label><label class="check"><input type="checkbox" onchange="check()"> Destroy after review</label><label class="check"><input type="checkbox" onchange="check()"> Recreate and verify</label></div><button onclick="document.querySelectorAll('#checks input').forEach(x=>x.checked=false);check()">Reset</button><h3>Official documentation</h3><p><a href="https://learn.microsoft.com/en-us/azure/virtual-machines/linux/quick-create-terraform">Azure Linux VM with Terraform</a> · <a href="https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/linux_virtual_machine">AzureRM Linux VM</a> · <a href="https://learn.microsoft.com/en-us/azure/virtual-machines/linux/tutorial-automate-vm-deployment">Cloud-init</a> · <a href="https://developer.hashicorp.com/terraform/intro/core-workflow">Terraform workflow</a></p><p class="warn">Training assumptions: single Ubuntu VM, Central India, HTTP, SSH restricted to admin public IP, local state. Not a production architecture. No Azure deployment or Terraform runtime validation was performed here. Verify quotas, policy and image availability before applying.</p></section></main><script>function copyCode(b){let t=b.parentElement.querySelector('pre').textContent;function ok(){b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)}if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok).catch(()=>fallback(t,ok))}else fallback(t,ok)}function fallback(t,ok){let x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();if(document.execCommand('copy'))ok();x.remove()}function nsg(){let s=document.getElementById('src').value,p=document.getElementById('port').value,a=s==='vnet'||p==='80'||(p==='22'&&s==='admin');document.getElementById('nsgResult').textContent=a?'ALLOWED — matching allow rule':'DENIED — default deny rule'}let current=null;function sim(){let d=document.getElementById('size').value;document.getElementById('actual').textContent='Current VM: '+(current||'not provisioned');document.getElementById('plan').textContent=current===null?'Plan: 8 to add, 0 to change, 0 to destroy':current===d?'Plan: no changes':'Plan: 0 to add, 1 to change, 0 to destroy'}function check(){let x=document.querySelectorAll('#checks input:checked').length;document.getElementById('progress').value=x;document.getElementById('count').textContent=x+' / 22'}nsg();sim();check();</script></body></html>
