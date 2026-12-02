@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <!-- Page title and browser configuration -->
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>CompanyABC AWS Cloud</title>
+
+    <!-- Load external CSS -->
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <!-- Company header -->
+    <header>
+        <h2>CompanyABC</h2>
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#services">Services</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+
+    <!-- Main welcome section -->
+    <section id="home" class="hero">
+
+        <span class="badge">
+            AWS CLOUD DEPLOYMENT
+        </span>
+
+        <h1>Welcome to CompanyABC</h1>
+
+        <p>
+            This website is hosted on Amazon EC2
+            and provisioned using Terraform.
+        </p>
+
+        <!-- Invoke JavaScript function -->
+        <button onclick="verifyApplication()">
+            Verify Application
+        </button>
+
+        <p id="message"></p>
+
+    </section>
+
+    <!-- Display cloud services -->
+    <section id="services" class="services">
+
+        <h2>Our Cloud Services</h2>
+
+        <div class="cards">
+
+            <article>
+                <h3>Amazon EC2</h3>
+                <p>Scalable cloud computing.</p>
+            </article>
+
+            <article>
+                <h3>Amazon S3</h3>
+                <p>Secure object storage.</p>
+            </article>
+
+            <article>
+                <h3>Terraform</h3>
+                <p>Infrastructure as Code.</p>
+            </article>
+
+        </div>
+
+    </section>
+
+    <footer id="contact">
+
+        CompanyABC | Powered by AWS and Terraform
+
+    </footer>
+
+    <!-- Load external JavaScript -->
+    <script src="script.js"></script>
+
+</body>
+</html>

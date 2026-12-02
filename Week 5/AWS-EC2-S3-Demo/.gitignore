@@ -1,0 +1,21 @@
+
+# Terraform working directory
+.terraform/
+
+# Terraform state files
+*.tfstate
+*.tfstate.*
+
+# Saved execution plans
+*.tfplan
+
+# Local configuration values
+terraform.tfvars
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Private keys
+*.pem
+*.key

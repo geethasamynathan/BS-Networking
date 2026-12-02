@@ -1,0 +1,93 @@
+
+/* Apply common box sizing */
+* {
+    box-sizing: border-box;
+}
+
+/* Main website appearance */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #232f3e;
+}
+
+/* Header and navigation */
+header {
+    background: #232f3e;
+    color: white;
+    padding: 15px 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 10px;
+}
+
+/* Welcome section */
+.hero {
+    background: linear-gradient(
+        135deg, #232f3e, #475569
+    );
+    color: white;
+    text-align: center;
+    padding: 70px 20px;
+}
+
+.hero h1 {
+    font-size: 42px;
+}
+
+/* AWS deployment label */
+.badge {
+    background: #ff9900;
+    color: #232f3e;
+    padding: 8px 15px;
+    border-radius: 20px;
+}
+
+/* Button appearance */
+button {
+    background: #ff9900;
+    color: #232f3e;
+    border: none;
+    padding: 15px 25px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* Services section */
+.services {
+    padding: 35px 6%;
+    text-align: center;
+}
+
+/* Responsive service cards */
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+}
+
+article {
+    background: white;
+    padding: 25px;
+    width: 260px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px #00000012;
+}
+
+/* Footer */
+footer {
+    background: #232f3e;
+    color: white;
+    padding: 22px;
+    text-align: center;
+}

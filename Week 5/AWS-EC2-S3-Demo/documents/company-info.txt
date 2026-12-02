@@ -1,0 +1,10 @@
+CompanyABC Cloud Services
+
+Department: IT Infrastructure
+Project: AWS Terraform Demonstration
+Environment: Development
+
+This document is stored in Amazon S3.
+
+This document must remain available even
+when the EC2 web server is terminated.

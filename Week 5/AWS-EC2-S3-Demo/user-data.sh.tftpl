@@ -1,0 +1,25 @@
+#!/bin/bash
+
+set -e
+
+export DEBIAN_FRONTEND=noninteractive
+
+apt-get update
+
+apt-get install -y nginx
+
+mkdir -p /var/www/html
+
+echo '${html_base64}' | base64 -d > /var/www/html/index.html
+
+echo '${css_base64}' | base64 -d > /var/www/html/style.css
+
+echo '${js_base64}' | base64 -d > /var/www/html/script.js
+
+chmod 644 /var/www/html/index.html
+chmod 644 /var/www/html/style.css
+chmod 644 /var/www/html/script.js
+
+systemctl enable nginx
+
+systemctl restart nginx
