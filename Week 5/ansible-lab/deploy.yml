@@ -1,0 +1,58 @@
+
+---
+- name: Configure CompanyABC web servers
+  hosts: webservers
+  become: true
+  gather_facts: true
+
+  vars:
+    environment_name: Development
+    web_package: nginx
+    website_path: /var/www/html
+
+  tasks:
+
+    - name: Install Nginx web server
+      ansible.builtin.apt:
+        name: "{{ web_package }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Start and enable Nginx
+      ansible.builtin.service:
+        name: "{{ web_package }}"
+        state: started
+        enabled: true
+
+    - name: Ensure website directory exists
+      ansible.builtin.file:
+        path: "{{ website_path }}"
+        state: directory
+        mode: "0755"
+
+    - name: Deploy personalized HTML website
+      ansible.builtin.template:
+        src: templates/index.html.j2
+        dest: "{{ website_path }}/index.html"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Deploy CSS file
+      ansible.builtin.copy:
+        src: templates/style.css
+        dest: "{{ website_path }}/style.css"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Verify web server response
+      ansible.builtin.uri:
+        url: http://localhost
+        status_code: 200
+      register: website_status
+
+    - name: Display deployment result
+      ansible.builtin.debug:
+        msg: "Website deployed on {{ inventory_hostname }} with HTTP status {{ website_status.status }}"

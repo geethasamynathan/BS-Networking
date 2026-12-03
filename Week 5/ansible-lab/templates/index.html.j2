@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CompanyABC Web Portal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <div class="badge">DEPLOYMENT SUCCESSFUL</div>
+
+        <h1>CompanyABC</h1>
+
+        <h2>Automated Web Server Deployment</h2>
+
+        <p>This website is configured using Ansible.</p>
+
+        <div class="details">
+            <p>Server Name:
+                <strong>{{ ansible_facts['hostname'] }}</strong>
+            </p>
+
+            <p>Inventory Name:
+                <strong>{{ inventory_hostname }}</strong>
+            </p>
+
+            <p>Operating System:
+                <strong>{{ ansible_facts['distribution'] }}</strong>
+            </p>
+
+            <p>Environment:
+                <strong>{{ environment_name }}</strong>
+            </p>
+
+            <p>Managed By:
+                <strong>Ansible</strong>
+            </p>
+        </div>
+
+    </div>
+
+</body>
+</html>

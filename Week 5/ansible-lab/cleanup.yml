@@ -1,0 +1,26 @@
+---
+- name: Remove website configuration
+  hosts: webservers
+  become: true
+
+  tasks:
+    - name: Stop and disable Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: stopped
+        enabled: false
+
+    - name: Remove website files
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /var/www/html/index.html
+        - /var/www/html/style.css
+        - /etc/nginx/conf.d/companyabc.conf
+
+    - name: Remove Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: absent
+        purge: true

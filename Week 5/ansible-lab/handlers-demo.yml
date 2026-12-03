@@ -1,0 +1,23 @@
+---
+- name: Configure Nginx with handlers
+  hosts: webservers
+  become: true
+
+  tasks:
+    - name: Configure Nginx server tokens
+      ansible.builtin.copy:
+        content: |
+          server_tokens off;
+        dest: /etc/nginx/conf.d/companyabc.conf
+        mode: "0644"
+      notify: Reload Nginx
+
+    - name: Validate Nginx configuration
+      ansible.builtin.command: nginx -t
+      changed_when: false
+
+  handlers:
+    - name: Reload Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
