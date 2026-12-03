@@ -1,0 +1,305 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ansible Complete Tutorial | ITTechGenie</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:72px}body{margin:0;background:#eef3f8;color:#203348;font:16px/1.65 system-ui,Segoe UI,sans-serif}header{position:sticky;top:0;z-index:5;background:#10263f;color:white;display:flex;align-items:center;gap:16px;padding:12px 22px;box-shadow:0 2px 10px #0002}header strong{letter-spacing:.04em}button{cursor:pointer;border:0;border-radius:7px;background:#146c85;color:white;padding:9px 14px;font-weight:600}button:hover{background:#0b5065}nav{position:fixed;top:60px;bottom:0;width:300px;overflow:auto;background:#fff;border-right:1px solid #d5e0eb;padding:16px;transition:transform .2s}nav a{display:block;color:#38536b;text-decoration:none;padding:6px 8px;font-size:13px;border-radius:5px}nav a:hover{background:#e6f1fa;color:#075985}nav input{width:100%;padding:8px;border:1px solid #b9c9d8;border-radius:6px;margin-bottom:8px}main{margin-left:300px;padding:28px;max-width:1400px;transition:margin .2s}body.closed nav{transform:translateX(-100%)}body.closed main{margin-left:0} .hero{background:linear-gradient(125deg,#122c48,#176b83);color:white;padding:36px;border-radius:15px;margin-bottom:22px}.hero h1{font-size:clamp(27px,4vw,44px);line-height:1.15;margin:10px 0}.hero small{letter-spacing:.13em;color:#b3e6ee}section{background:white;padding:26px;margin:0 0 20px;border:1px solid #dce5ed;border-radius:12px;box-shadow:0 3px 12px #142c4810}h2{font-size:25px;line-height:1.25;color:#123b5b;margin:0 0 20px;border-bottom:2px solid #cce5ee;padding-bottom:12px}h3{font-size:19px;color:#146c85;margin:22px 0 8px}p{margin:10px 0}a{color:#096b9c}table{width:100%;border-collapse:collapse;margin:16px 0;display:table;font-size:14px;overflow-wrap:anywhere}th,td{border:1px solid #d9e3ec;padding:10px;text-align:left;vertical-align:top}th{background:#16405c;color:white}tr:nth-child(odd) td{background:#f3f7fb}.code{position:relative;background:#132238;color:#dce8f6;border-radius:9px;margin:14px 0;overflow:hidden}.code small{display:block;padding:10px 14px;color:#9ab3d1;border-bottom:1px solid #ffffff20}.code button{position:absolute;right:7px;top:5px;font-size:12px;padding:5px 12px}pre{white-space:pre;overflow:auto;padding:16px;margin:0;font:13px/1.65 Consolas,monospace;tab-size:2}.comment{color:#9ce3b0}.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;padding:20px 8px;margin:16px 0;background:#edf5fa;border-radius:10px}.flow div{flex:1;min-width:120px;background:white;border:1px solid #80b5c9;border-radius:8px;padding:12px;text-align:center;font-weight:600;font-size:14px}.flow span{color:#16768e;font-size:24px}svg{width:100%;max-width:760px;display:block;margin:auto}svg text{text-anchor:middle;font-size:14px;font-weight:600}.demo{border:1px solid #c9d9e5;border-radius:10px;padding:16px;margin:15px 0}.browser{background:#e6edf3;padding:10px;border-radius:8px 8px 0 0;margin-top:12px;font-family:monospace}.website{background:#0f172a;padding:30px;color:white}.webinner{background:#1e293b;padding:24px;border-radius:12px;text-align:center}.webinner h2{color:#38bdf8;border:0;font-size:38px;margin:14px 0 0;padding:0}.webinner h3{color:white}.success{background:#15803d;border-radius:18px;padding:8px 12px;font-size:11px}.details{background:#334155;padding:15px;border-radius:8px;text-align:left;line-height:2}.details b{color:#7dd3fc}.servers{display:flex;gap:10px;margin-bottom:15px}.servers div{flex:1;padding:20px;border-radius:8px;text-align:center;font-weight:700}.bad{background:#fee2e2;color:#991b1b}.good{background:#dcfce7;color:#166534}.bar{display:flex;height:24px;border-radius:5px;overflow:hidden;margin:6px 0 15px}.bar i{background:#15803d}.bar em{background:#d97706}.barlabel{font-size:14px}.check{display:flex;gap:10px;padding:8px;border-bottom:1px solid #e1e8ef}.check input{accent-color:#16816e}.check:has(input:checked){text-decoration:line-through;color:#62768a}progress{width:100%;accent-color:#16816e}footer{color:#53677c;padding:10px}@media(max-width:800px){nav{z-index:4;box-shadow:0 3px 15px #0003}main{margin-left:0;padding:12px}section{padding:16px}header{padding:10px}body:not(.closed) main{opacity:.65}.flow div{min-width:100px}table{font-size:12px}th,td{padding:6px}}@media print{header,nav,button{display:none}main{margin:0;padding:0}section{box-shadow:none;break-inside:auto}pre{white-space:pre-wrap}body{background:white}}</style></head><body><header><button aria-label="Toggle navigation" onclick="document.body.classList.toggle('closed')">☰ Contents</button><strong>ITTechGenie · Ansible</strong></header><nav><input aria-label="Search contents" placeholder="Search chapters…" oninput="filterNav(this.value)"><a href="#s1">1. What is Ansible?</a><a href="#s2">2. Important features</a><a href="#s3">3. Terraform vs Ansible</a><a href="#s4">4. Architecture and terminology</a><a href="#s5">5. Inventory</a><a href="#s6">6. Playbooks</a><a href="#s7">7. Practical lab: two Azure Linux servers</a><a href="#s8">8. Step 1 — Prepare Windows 11</a><a href="#s9">9. Step 2 — Install Ansible</a><a href="#s10">10. Step 3 — Generate SSH key</a><a href="#s11">11. Step 4 — Create two Azure VMs</a><a href="#s12">12. Step 5 — Verify SSH connectivity</a><a href="#s13">13. Step 6 — Create project</a><a href="#s14">14. Step 7 — Configure inventory.ini</a><a href="#s15">15. Step 8 — Configure ansible.cfg</a><a href="#s16">16. Step 9 — First Ansible command</a><a href="#s17">17. Step 10 — Ad hoc commands</a><a href="#s18">18. Step 11 — Website template</a><a href="#s19">19. Step 12 — CSS file</a><a href="#s20">20. Step 13 — Create deploy.yml</a><a href="#s21">21. Step 14 — Execute playbook</a><a href="#s22">22. Step 15 — Verify websites</a><a href="#s23">23. Step 16 — Idempotency</a><a href="#s24">24. Step 17 — Configuration drift</a><a href="#s25">25. Step 18 — Override environment variables</a><a href="#s26">26. Handlers</a><a href="#s27">27. Simple Terraform vs Ansible demo</a><a href="#s28">28. Terraform and Ansible command comparison</a><a href="#s29">29. Step 19 — Cleanup</a><a href="#s30">30. Troubleshooting</a><a href="#s31">31. Industry-standard structure</a><a href="#s32">32. Practical assignment</a><a href="#s33">33. Recap and official references</a></nav><main><div class="hero"><small>DEVOPS / CONFIGURATION MANAGEMENT / HANDS-ON LAB</small><h1>Ansible Complete Tutorial</h1><p>Windows 11 + WSL Ubuntu • Two Azure Linux servers • Terraform comparison • Step-by-step implementation</p><p>33 chapters · Interactive demonstrations · Copyable commands</p></div><section id="s1"><h2>1. What is Ansible?</h2><p>Ansible is an open-source IT automation tool used for configuration management, application deployment, software installation, security configuration, infrastructure automation and orchestration. It manages multiple servers from a centralized control node without a dedicated agent on Linux targets.</p><h3>Before Ansible</h3><div class="flow"><div>Administrator</div> <span>→</span> <div>Manual SSH to server 1</div> <span>→</span> <div>Repeat on server 2</div> <span>→</span> <div>Repeat on every server</div></div><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>sudo apt update
+sudo apt install nginx -y
+sudo systemctl start nginx
+sudo systemctl enable nginx</pre></div><table><tr><th>Problem</th><th>Impact</th></tr><tr><td>Manual work</td><td>Time and cost</td></tr><tr><td>Human errors</td><td>Incorrect configuration</td></tr><tr><td>Inconsistent versions</td><td>Application failures</td></tr><tr><td>Repeated work</td><td>Poor scalability</td></tr></table><h3>After Ansible</h3><div class="flow"><div>Administrator</div> <span>→</span> <div>Inventory + playbook</div> <span>→</span> <div>Ansible engine</div> <span>→</span> <div>All servers configured</div></div><p>Write once, execute on many servers. Ansible checks the existing configuration and changes it when necessary.</p></section><section id="s2"><h2>2. Important features</h2><table><tr><th>Feature</th><th>Explanation</th></tr><tr><td>Agentless</td><td>No dedicated agent on Linux managed nodes</td></tr><tr><td>YAML</td><td>Readable automation instructions</td></tr><tr><td>SSH</td><td>Default Linux connection</td></tr><tr><td>Idempotency</td><td>Many modules avoid unnecessary changes</td></tr><tr><td>Multi-platform</td><td>Linux, Windows, cloud and network devices</td></tr><tr><td>Reusable</td><td>Same playbook for multiple environments</td></tr><tr><td>Parallel</td><td>Concurrent execution</td></tr><tr><td>Extensible</td><td>Modules, plugins, roles and collections</td></tr></table></section><section id="s3"><h2>3. Terraform vs Ansible</h2><div class="flow"><div>Terraform: VNet, subnet, NSG, VMs</div> <span>→</span> <div>Ansible: Nginx, files, services</div> <span>→</span> <div>Application-ready infrastructure</div></div><table><tr><th>Feature</th><th>Terraform</th><th>Ansible</th></tr><tr><td>Purpose</td><td>Infrastructure provisioning</td><td>Configuration management</td></tr><tr><td>Language</td><td>HCL</td><td>YAML</td></tr><tr><td>Files</td><td>.tf</td><td>.yml / .yaml</td></tr><tr><td>Connection</td><td>Provider APIs</td><td>SSH, WinRM, APIs</td></tr><tr><td>State</td><td>Infrastructure state file</td><td>No mandatory central state file</td></tr><tr><td>Execution</td><td>Dependency graph</td><td>Ordered tasks</td></tr><tr><td>Create Azure VM</td><td>Yes</td><td>Yes with cloud modules</td></tr><tr><td>Install Nginx</td><td>Possible</td><td>Primary use</td></tr><tr><td>Preview</td><td>terraform plan</td><td>--check for supported tasks</td></tr><tr><td>Removal</td><td>terraform destroy</td><td>Explicit removal tasks</td></tr><tr><td>Drift</td><td>Plan detects managed drift</td><td>Rerun desired configuration</td></tr><tr><td>Idempotency</td><td>Supported</td><td>Many modules support it</td></tr></table><p>Analogy: Terraform constructs an office building; Ansible installs computers and software and makes the office usable. Both tools overlap, but their primary purposes differ.</p></section><section id="s4"><h2>4. Architecture and terminology</h2><div class="flow"><div>Windows 11 + WSL</div> <span>→</span> <div>Inventory / Playbook / Config</div> <span>→</span> <div>Ansible engine</div> <span>→</span> <div>SSH port 22</div> <span>→</span> <div>Ubuntu servers 1 & 2</div></div><table><tr><th>Component</th><th>Meaning</th></tr><tr><td>Control node</td><td>Machine running Ansible</td></tr><tr><td>Managed node</td><td>Target server</td></tr><tr><td>Inventory</td><td>Hosts and groups</td></tr><tr><td>Playbook</td><td>Collection of plays</td></tr><tr><td>Play</td><td>Maps hosts to tasks</td></tr><tr><td>Task</td><td>Individual operation</td></tr><tr><td>Module</td><td>Implementation of operation</td></tr><tr><td>Variables</td><td>Reusable values</td></tr><tr><td>Facts</td><td>Collected host information</td></tr><tr><td>Handler</td><td>Task notified by change</td></tr><tr><td>Template</td><td>Jinja2 dynamic file</td></tr><tr><td>Role</td><td>Reusable organized automation</td></tr><tr><td>Collection</td><td>Packaged modules, roles and plugins</td></tr><tr><td>Vault</td><td>Encrypts sensitive data</td></tr></table></section><section id="s5"><h2>5. Inventory</h2><p>Inventory tells Ansible WHERE to execute. Static inventory is manually maintained; dynamic inventory retrieves hosts from cloud or other sources.</p><div class="flow"><div>inventory.ini</div> <span>→</span> <div>Development: dev01, dev02</div> <span>→</span> <div>Testing: test01, test02</div> <span>→</span> <div>Production: prod01, prod02</div></div><div class="code"><button onclick="copyCode(this)">Copy</button><small>ini</small><pre>[development]
+dev01 ansible_host=10.0.1.10
+dev02 ansible_host=10.0.1.11
+[testing]
+test01 ansible_host=10.0.2.10
+test02 ansible_host=10.0.2.11
+[production]
+prod01 ansible_host=10.0.3.10
+prod02 ansible_host=10.0.3.11
+[all:vars]
+ansible_user=azureuser</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>ansible development -m ping
+ansible production -m ping
+ansible all -m ping</pre></div></section><section id="s6"><h2>6. Playbooks</h2><p>A playbook is a YAML file describing the desired configuration. Inventory specifies WHERE, playbook specifies WHAT, modules implement HOW.</p><div class="code"><button onclick="copyCode(this)">Copy</button><small>yaml</small><pre>---
+- name: Configure web servers
+  hosts: webservers
+  become: true
+  tasks:
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+    - name: Start Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true</pre></div><table><tr><th>Keyword</th><th>Meaning</th></tr><tr><td>hosts</td><td>Target group</td></tr><tr><td>become</td><td>Elevate privileges using sudo</td></tr><tr><td>tasks</td><td>List of operations</td></tr><tr><td>state: present</td><td>Ensure installed</td></tr><tr><td>state: started</td><td>Ensure running</td></tr><tr><td>enabled: true</td><td>Start at boot</td></tr></table></section><section id="s7"><h2>7. Practical lab: two Azure Linux servers</h2><p>CompanyABC needs two Ubuntu web servers with Nginx and a personalized HTML/CSS website. We will provision infrastructure in Azure Portal, configure using Ansible, verify idempotency and repair drift.</p><svg viewBox="0 0 760 330" role="img" aria-label="Azure lab architecture"><rect x="235" y="10" width="290" height="65" rx="12" fill="#243b53"/><text x="380" y="35" fill="white">Windows 11 + WSL Ubuntu</text><text x="380" y="55" fill="white">Inventory • Playbook • SSH key</text><path d="M380 75 V110" stroke="#008575" stroke-width="3"/><text x="415" y="97">SSH 22</text><rect x="40" y="110" width="680" height="210" rx="14" fill="#e9f4ff" stroke="#2879be"/><text x="380" y="132">Azure • Central India • VNet 10.20.0.0/16</text><rect x="75" y="145" width="610" height="35" rx="6" fill="#c4e0fa"/><text x="380" y="167">NSG: SSH 22 / HTTP 80 restricted to My IP</text><rect x="75" y="190" width="610" height="115" rx="8" fill="white" stroke="#2879be"/><text x="380" y="209">Web-Subnet 10.20.1.0/24</text><rect x="100" y="220" width="260" height="70" rx="8" fill="#d9f4e9"/><rect x="400" y="220" width="260" height="70" rx="8" fill="#d9f4e9"/><text x="230" y="245">ansible-web-01</text><text x="530" y="245">ansible-web-02</text><text x="230" y="270">Ubuntu / Nginx / Public IP</text><text x="530" y="270">Ubuntu / Nginx / Public IP</text></svg><table><tr><th>Resource</th><th>Value</th></tr><tr><td>Resource group</td><td>RG-Ansible-Lab or assigned existing RG</td></tr><tr><td>Region</td><td>Central India</td></tr><tr><td>VNet</td><td>Ansible-Lab-VNet / 10.20.0.0/16</td></tr><tr><td>Subnet</td><td>Web-Subnet / 10.20.1.0/24</td></tr><tr><td>NSG</td><td>Ansible-Lab-NSG</td></tr><tr><td>VM names</td><td>ansible-web-01, ansible-web-02</td></tr><tr><td>OS</td><td>Ubuntu Server 24.04 LTS</td></tr><tr><td>User</td><td>azureuser</td></tr><tr><td>Authentication</td><td>SSH public key</td></tr><tr><td>Ports</td><td>22 and 80</td></tr></table></section><section id="s8"><h2>8. Step 1 — Prepare Windows 11</h2><p>Ansible cannot run natively on Windows as a control node. WSL is suitable for this learning lab; use supported Linux infrastructure for production. In PowerShell verify WSL:</p><div class="code"><button onclick="copyCode(this)">Copy</button><small>powershell</small><pre>wsl --status
+wsl -l -v</pre></div><p>If not installed, run the following and restart if requested:</p><div class="code"><button onclick="copyCode(this)">Copy</button><small>powershell</small><pre>wsl --install -d Ubuntu</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><small>powershell</small><pre>wsl -d Ubuntu</pre></div><p>From now on run Bash commands inside WSL unless specified.</p><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>whoami
+pwd
+cat /etc/os-release
+python3 --version</pre></div></section><section id="s9"><h2>9. Step 2 — Install Ansible</h2><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>sudo apt update
+sudo apt install -y ansible openssh-client curl
+ansible --version
+ansible-playbook --version
+which ansible</pre></div><p>Ubuntu distribution packages are sufficient for this lab. For newer upstream versions, consult the pipx installation guide.</p><table><tr><th>Command</th><th>Purpose</th></tr><tr><td>ansible</td><td>Ad hoc operations</td></tr><tr><td>ansible-playbook</td><td>Execute playbooks</td></tr><tr><td>ansible-inventory</td><td>Inspect inventory</td></tr><tr><td>ansible-doc</td><td>Module documentation</td></tr><tr><td>ansible-config</td><td>Inspect configuration</td></tr><tr><td>ansible-galaxy</td><td>Roles and collections</td></tr><tr><td>ansible-vault</td><td>Encrypt/decrypt data</td></tr></table><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>ansible-doc ansible.builtin.apt</pre></div></section><section id="s10"><h2>10. Step 3 — Generate SSH key</h2><div class="flow"><div>Private key stays in WSL</div> <span>→</span> <div>SSH authentication</div> <span>→</span> <div>Public key installed on both VMs</div></div><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>ssh-keygen -t ed25519 -f ~/.ssh/ansible_lab_key -C &quot;ansible-lab&quot;
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/ansible_lab_key
+chmod 644 ~/.ssh/ansible_lab_key.pub
+cat ~/.ssh/ansible_lab_key.pub</pre></div><p>Never share the private key or overwrite an existing key unintentionally. Copy only the .pub output to Azure. For a passphrase-protected key:</p><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>eval &quot;$(ssh-agent -s)&quot;
+ssh-add ~/.ssh/ansible_lab_key</pre></div></section><section id="s11"><h2>11. Step 4 — Create two Azure VMs</h2><p>Open <a href="https://portal.azure.com">Azure Portal</a>. Use an existing assigned resource group if you lack permission to create one.</p><h3>Create resource group and VNet</h3><p>Resource groups → Create → RG-Ansible-Lab, Central India (or select assigned RG). Virtual networks → Create → Ansible-Lab-VNet → IP addresses: 10.20.0.0/16, subnet Web-Subnet 10.20.1.0/24 → Review + create.</p><h3>Create NSG and inbound rules</h3><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>curl -4 https://api.ipify.org
+echo</pre></div><p>Network security groups → Create → Ansible-Lab-NSG in same region. Settings → Inbound security rules → Add. Associate NSG with Web-Subnet under Subnets.</p><table><tr><th>Setting</th><th>SSH</th><th>HTTP</th></tr><tr><td>Source</td><td>IP Addresses</td><td>IP Addresses</td></tr><tr><td>Source IP</td><td>Your public IP/32</td><td>Your public IP/32</td></tr><tr><td>Source port</td><td>*</td><td>*</td></tr><tr><td>Destination</td><td>Any</td><td>Any</td></tr><tr><td>Destination port</td><td>22</td><td>80</td></tr><tr><td>Protocol</td><td>TCP</td><td>TCP</td></tr><tr><td>Action</td><td>Allow</td><td>Allow</td></tr><tr><td>Priority</td><td>100</td><td>110</td></tr><tr><td>Name</td><td>Allow-SSH</td><td>Allow-HTTP</td></tr></table><h3>Create first virtual machine</h3><p>Virtual machines → Create → Azure virtual machine.</p><table><tr><th>Setting</th><th>Value</th></tr><tr><td>Name</td><td>ansible-web-01</td></tr><tr><td>Region</td><td>Central India</td></tr><tr><td>Image</td><td>Ubuntu Server 24.04 LTS x64 Gen2</td></tr><tr><td>Size</td><td>Available low-cost B-series</td></tr><tr><td>Authentication</td><td>SSH public key</td></tr><tr><td>Username</td><td>azureuser</td></tr><tr><td>Key source</td><td>Use existing public key; paste WSL public key</td></tr><tr><td>Public inbound ports</td><td>None (subnet NSG already configured)</td></tr><tr><td>VNet / subnet</td><td>Ansible-Lab-VNet / Web-Subnet</td></tr><tr><td>Public IP</td><td>Create new</td></tr><tr><td>NIC NSG</td><td>None</td></tr><tr><td>Load balancing</td><td>None</td></tr></table><p>Review + create. Repeat with ansible-web-02 and a separate public IP. Copy both actual public IPs from VM Overview. Example addresses 203.0.113.10 and 203.0.113.11 are documentation placeholders, not usable public endpoints. Corporate VPN/proxy may require an approved outbound IP.</p></section><section id="s12"><h2>12. Step 5 — Verify SSH connectivity</h2><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>ssh -i ~/.ssh/ansible_lab_key azureuser@203.0.113.10
+# Inside server 1:
+hostname
+python3 --version
+sudo -n true
+exit
+# Connect to server 2:
+ssh -i ~/.ssh/ansible_lab_key azureuser@203.0.113.11
+hostname
+python3 --version
+sudo -n true
+exit</pre></div><p>Replace example addresses. Verify host fingerprints using a trusted source before accepting. If Python is missing, install it on the target through SSH:</p><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>sudo apt update
+sudo apt install python3 -y</pre></div></section><section id="s13"><h2>13. Step 6 — Create project</h2><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>mkdir -p ~/ansible-lab/templates
+cd ~/ansible-lab
+touch inventory.ini ansible.cfg deploy.yml
+touch templates/index.html.j2 templates/style.css
+code .</pre></div><p>Use VS Code with WSL extension or nano. Keep the project in the Linux filesystem. In nano save with Ctrl+O, Enter, Ctrl+X.</p><div class="code"><button onclick="copyCode(this)">Copy</button><small>text</small><pre>ansible-lab/
+├── inventory.ini
+├── ansible.cfg
+├── deploy.yml
+└── templates/
+    ├── index.html.j2
+    └── style.css</pre></div></section><section id="s14"><h2>14. Step 7 — Configure inventory.ini</h2><div class="code"><button onclick="copyCode(this)">Copy</button><small>ini</small><pre>[webservers]
+web01 ansible_host=203.0.113.10
+web02 ansible_host=203.0.113.11
+
+[webservers:vars]
+ansible_user=azureuser
+ansible_connection=ssh
+ansible_port=22
+ansible_ssh_private_key_file=~/.ssh/ansible_lab_key
+ansible_python_interpreter=/usr/bin/python3</pre></div><table><tr><th>Setting</th><th>Purpose</th></tr><tr><td>webservers</td><td>Group</td></tr><tr><td>web01 / web02</td><td>Aliases</td></tr><tr><td>ansible_host</td><td>Actual IP or DNS</td></tr><tr><td>ansible_user</td><td>SSH login</td></tr><tr><td>ansible_connection</td><td>Connection mechanism</td></tr><tr><td>ansible_port</td><td>SSH port</td></tr><tr><td>ansible_ssh_private_key_file</td><td>Private key path</td></tr><tr><td>ansible_python_interpreter</td><td>Remote Python path</td></tr></table><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>ansible-inventory -i inventory.ini --graph
+ansible-inventory -i inventory.ini --list</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><small>expected output</small><pre>@all:
+  |--@ungrouped:
+  |--@webservers:
+  |  |--web01
+  |  |--web02</pre></div></section><section id="s15"><h2>15. Step 8 — Configure ansible.cfg</h2><div class="code"><button onclick="copyCode(this)">Copy</button><small>ini</small><pre>[defaults]
+inventory = ./inventory.ini
+host_key_checking = True
+forks = 5
+timeout = 30
+
+[privilege_escalation]
+become_method = sudo</pre></div><p>Defines default inventory, SSH host verification, parallel workers, connection timeout and sudo escalation. Verify that the configuration file is loaded:</p><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>ansible --version</pre></div></section><section id="s16"><h2>16. Step 9 — First Ansible command</h2><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>ansible all -m ansible.builtin.ping</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><small>expected output</small><pre>web01 | SUCCESS =&gt; {&quot;changed&quot;: false, &quot;ping&quot;: &quot;pong&quot;}
+web02 | SUCCESS =&gt; {&quot;changed&quot;: false, &quot;ping&quot;: &quot;pong&quot;}</pre></div><p>Checks SSH, authentication, Python and module execution. This is not ICMP ping.</p></section><section id="s17"><h2>17. Step 10 — Ad hoc commands</h2><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre># Check hostnames
+ansible all -m command -a &quot;hostname&quot;
+# Disk space
+ansible all -m command -a &quot;df -h&quot;
+# Memory
+ansible all -m command -a &quot;free -m&quot;
+# Uptime
+ansible all -m command -a &quot;uptime&quot;
+# Facts
+ansible all -m setup
+ansible all -m setup -a &quot;filter=ansible_distribution*&quot;
+# Install tree on both servers using sudo
+ansible webservers -b -m apt -a &quot;name=tree state=present update_cache=yes&quot;
+# Target one server
+ansible web01 -m command -a &quot;hostname&quot;</pre></div><p>-b enables privilege escalation, -m selects the module, -a passes arguments. The command module can report changed even for read-only commands.</p></section><section id="s18"><h2>18. Step 11 — Website template</h2><p>File: templates/index.html.j2. Jinja2 replaces placeholders with each host’s facts and variables.</p><div class="code"><button onclick="copyCode(this)">Copy</button><small>html</small><pre>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;CompanyABC Web Portal&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div class=&quot;container&quot;&gt;
+        &lt;div class=&quot;badge&quot;&gt;DEPLOYMENT SUCCESSFUL&lt;/div&gt;
+        &lt;h1&gt;CompanyABC&lt;/h1&gt;
+        &lt;h2&gt;Automated Web Server Deployment&lt;/h2&gt;
+        &lt;p&gt;This website is configured using Ansible.&lt;/p&gt;
+        &lt;div class=&quot;details&quot;&gt;
+            &lt;p&gt;Server Name: &lt;strong&gt;{{ ansible_facts[&#x27;hostname&#x27;] }}&lt;/strong&gt;&lt;/p&gt;
+            &lt;p&gt;Inventory Name: &lt;strong&gt;{{ inventory_hostname }}&lt;/strong&gt;&lt;/p&gt;
+            &lt;p&gt;Operating System: &lt;strong&gt;{{ ansible_facts[&#x27;distribution&#x27;] }}&lt;/strong&gt;&lt;/p&gt;
+            &lt;p&gt;Environment: &lt;strong&gt;{{ environment_name }}&lt;/strong&gt;&lt;/p&gt;
+            &lt;p&gt;Managed By: &lt;strong&gt;Ansible&lt;/strong&gt;&lt;/p&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></div><table><tr><th>Variable</th><th>Server 1</th><th>Server 2</th></tr><tr><td>hostname</td><td>ansible-web-01</td><td>ansible-web-02</td></tr><tr><td>inventory_hostname</td><td>web01</td><td>web02</td></tr><tr><td>distribution</td><td>Ubuntu</td><td>Ubuntu</td></tr><tr><td>environment_name</td><td>Development</td><td>Development</td></tr></table></section><section id="s19"><h2>19. Step 12 — CSS file</h2><p>File: templates/style.css</p><div class="code"><button onclick="copyCode(this)">Copy</button><small>css</small><pre>body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.container {
+    background: #1e293b;
+    width: 80%;
+    max-width: 650px;
+    padding: 40px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+h1 { color: #38bdf8; font-size: 42px; }
+h2 { font-size: 22px; }
+.badge {
+    display: inline-block;
+    background: #15803d;
+    padding: 10px 18px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+.details {
+    background: #334155;
+    padding: 20px;
+    margin-top: 25px;
+    border-radius: 10px;
+    text-align: left;
+}
+strong { color: #7dd3fc; }</pre></div></section><section id="s20"><h2>20. Step 13 — Create deploy.yml</h2><div class="code"><button onclick="copyCode(this)">Copy</button><small>yaml</small><pre>---
+- name: Configure CompanyABC web servers
+  hosts: webservers
+  become: true
+  gather_facts: true
+  vars:
+    environment_name: Development
+    web_package: nginx
+    website_path: /var/www/html
+  tasks:
+    - name: Install Nginx web server
+      ansible.builtin.apt:
+        name: &quot;{{ web_package }}&quot;
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+    - name: Start and enable Nginx
+      ansible.builtin.service:
+        name: &quot;{{ web_package }}&quot;
+        state: started
+        enabled: true
+    - name: Ensure website directory exists
+      ansible.builtin.file:
+        path: &quot;{{ website_path }}&quot;
+        state: directory
+        mode: &quot;0755&quot;
+    - name: Deploy personalized HTML website
+      ansible.builtin.template:
+        src: templates/index.html.j2
+        dest: &quot;{{ website_path }}/index.html&quot;
+        owner: root
+        group: root
+        mode: &quot;0644&quot;
+    - name: Deploy CSS file
+      ansible.builtin.copy:
+        src: templates/style.css
+        dest: &quot;{{ website_path }}/style.css&quot;
+        owner: root
+        group: root
+        mode: &quot;0644&quot;
+    - name: Verify web server response
+      ansible.builtin.uri:
+        url: http://localhost
+        status_code: 200
+      register: website_status
+    - name: Display deployment result
+      ansible.builtin.debug:
+        msg: &quot;Website deployed on {{ inventory_hostname }} with HTTP status {{ website_status.status }}&quot;</pre></div><table><tr><th>Module</th><th>Responsibility</th></tr><tr><td>apt</td><td>Install packages</td></tr><tr><td>service</td><td>Manage service state and boot</td></tr><tr><td>file</td><td>Directories and permissions</td></tr><tr><td>template</td><td>Render Jinja2</td></tr><tr><td>copy</td><td>Transfer static file</td></tr><tr><td>uri</td><td>Verify HTTP response</td></tr><tr><td>debug</td><td>Display message</td></tr></table><div class="flow"><div>Gather facts</div> <span>→</span> <div>Install Nginx</div> <span>→</span> <div>Start service</div> <span>→</span> <div>Create directory</div> <span>→</span> <div>HTML + CSS</div> <span>→</span> <div>Verify HTTP 200</div></div><p>Variables avoid repeated hardcoding. Default linear strategy executes each task across selected hosts before proceeding.</p></section><section id="s21"><h2>21. Step 14 — Execute playbook</h2><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>ansible-playbook deploy.yml --syntax-check
+ansible-playbook deploy.yml --list-hosts
+ansible-playbook deploy.yml --list-tasks
+ansible-playbook deploy.yml</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><small>illustrative output</small><pre>PLAY RECAP
+web01 : ok=8 changed=3 unreachable=0 failed=0
+web02 : ok=8 changed=3 unreachable=0 failed=0</pre></div><table><tr><th>Status</th><th>Meaning</th></tr><tr><td>ok</td><td>Successful task (includes changed tasks in recap)</td></tr><tr><td>changed</td><td>Server modified</td></tr><tr><td>failed</td><td>Task failed</td></tr><tr><td>unreachable</td><td>Connection failed</td></tr><tr><td>skipped</td><td>Task not executed</td></tr></table><p>Actual counts depend on the initial VM state.</p></section><section id="s22"><h2>22. Step 15 — Verify websites</h2><p>Open http://&lt;VM-1-PUBLIC-IP&gt; and http://&lt;VM-2-PUBLIC-IP&gt; in Chrome. Replace placeholders.</p><div class="demo"><button onclick="server(1)">Web Server 1</button> <button onclick="server(2)">Web Server 2</button><div class="browser" id="address">http://203.0.113.10</div><div class="website"><div class="webinner"><span class="success">DEPLOYMENT SUCCESSFUL</span><h2>CompanyABC</h2><h3>Automated Web Server Deployment</h3><p>This website is configured using Ansible.</p><div class="details">Server Name: <b id="hostname">ansible-web-01</b><br>Inventory Name: <b id="alias">web01</b><br>Operating System: <b>Ubuntu</b><br>Environment: <b>Development</b><br>Managed By: <b>Ansible</b></div></div></div><small>Interactive expected output, not a live Azure connection.</small></div></section><section id="s23"><h2>23. Step 16 — Idempotency</h2><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>ansible-playbook deploy.yml</pre></div><p>Ansible checks package and service state. Repeated execution should not unnecessarily change resources already in the desired state. Cache refresh or other conditions can affect changed counts. Arbitrary shell commands are not inherently idempotent.</p><div class="barlabel">First run — 5 unchanged, 3 changed</div><div class="bar"><i style="width:62.5%"></i><em style="width:37.5%"></em></div><div class="barlabel">Second run — 8 unchanged, 0 changed (illustrative)</div><div class="bar"><i style="width:100%"></i></div></section><section id="s24"><h2>24. Step 17 — Configuration drift</h2><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>ansible web01 -b -m service -a &quot;name=nginx state=stopped&quot;
+ansible-playbook deploy.yml</pre></div><p>The first website becomes unavailable while the second remains running. Rerunning the playbook restores Nginx.</p><div class="demo"><div class="servers"><div id="drift" class="bad">Server 1: Nginx stopped</div><div class="good">Server 2: Nginx running</div></div><button id="repair" onclick="repair()">Run Ansible playbook</button><p id="driftmsg">Simulation: server 1 differs from desired state.</p></div><h3>Website drift</h3><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>ansible web01 -b -m copy -a &quot;content=&#x27;Website modified manually&#x27; dest=/var/www/html/index.html&quot;
+ansible-playbook deploy.yml</pre></div><p>The template restores the original HTML.</p></section><section id="s25"><h2>25. Step 18 — Override environment variables</h2><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>ansible-playbook deploy.yml -e &quot;environment_name=Production&quot;
+ansible-playbook deploy.yml --limit web02 -e &quot;environment_name=Testing&quot;</pre></div><p>Server 1 now displays Production and Server 2 Testing. Maintain persistent environment settings in group_vars or inventory rather than relying on command-line overrides.</p></section><section id="s26"><h2>26. Handlers</h2><p>Handlers run when notified by a changed task. Create handlers-demo.yml:</p><div class="code"><button onclick="copyCode(this)">Copy</button><small>yaml</small><pre>---
+- name: Configure Nginx with handlers
+  hosts: webservers
+  become: true
+  tasks:
+    - name: Configure Nginx server tokens
+      ansible.builtin.copy:
+        content: |
+          server_tokens off;
+        dest: /etc/nginx/conf.d/companyabc.conf
+        mode: &quot;0644&quot;
+      notify: Reload Nginx
+    - name: Validate Nginx configuration
+      ansible.builtin.command: nginx -t
+      changed_when: false
+  handlers:
+    - name: Reload Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>ansible-playbook handlers-demo.yml</pre></div><div class="flow"><div>Configuration task</div> <span>→</span> <div>Changed?</div> <span>→</span> <div>Yes: notify reload / No: no reload</div></div><p>A failed validation prevents normal handler execution on that host; in production use safe validation and rollback procedures.</p></section><section id="s27"><h2>27. Simple Terraform vs Ansible demo</h2><h3>Terraform: separate main.tf</h3><div class="code"><button onclick="copyCode(this)">Copy</button><small>hcl</small><pre>terraform {
+  required_providers {
+    local = {
+      source  = &quot;hashicorp/local&quot;
+      version = &quot;~&gt; 2.5&quot;
+    }
+  }
+}
+resource &quot;local_file&quot; &quot;company_config&quot; {
+  filename = &quot;${path.module}/server.txt&quot;
+  content  = &quot;CompanyABC infrastructure created&quot;
+}</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>terraform init
+terraform plan
+terraform apply
+# Remove only when finished
+terraform destroy</pre></div><h3>Ansible: local-demo.yml</h3><div class="code"><button onclick="copyCode(this)">Copy</button><small>yaml</small><pre>---
+- name: Configure a local file
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Create application configuration
+      ansible.builtin.copy:
+        dest: &quot;{{ playbook_dir }}/application.conf&quot;
+        content: |
+          COMPANY=CompanyABC
+          ENVIRONMENT=Development
+          PORT=8080
+        mode: &quot;0644&quot;</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>ansible-playbook local-demo.yml</pre></div><p>Both tools can create files; Terraform tracks resources in its state while Ansible applies configuration directly. Terraform must already be installed for this example.</p><h3>Enterprise integration</h3><div class="flow"><div>Terraform init / plan / apply</div> <span>→</span> <div>Azure VNet + two VMs</div> <span>→</span> <div>Ansible inventory + playbook</div> <span>→</span> <div>Application ready</div></div><div class="code"><button onclick="copyCode(this)">Copy</button><small>hcl</small><pre>output &quot;web_server_ips&quot; {
+  value = {
+    for name, pip in azurerm_public_ip.web :
+    name =&gt; pip.ip_address
+  }
+}</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>terraform output -json web_server_ips</pre></div><p>Assumes the existing Terraform project uses for_each and a public IP resource named web. Adjust to actual resource names. Use returned IPs in inventory.</p></section><section id="s28"><h2>28. Terraform and Ansible command comparison</h2><table><tr><th>Operation</th><th>Terraform</th><th>Ansible</th></tr><tr><td>Prepare</td><td>terraform init</td><td>Install + inventory</td></tr><tr><td>Validate</td><td>terraform validate</td><td>--syntax-check</td></tr><tr><td>Connectivity</td><td>Provider authentication</td><td>ansible all -m ping</td></tr><tr><td>Preview</td><td>terraform plan</td><td>--check --diff</td></tr><tr><td>Apply</td><td>terraform apply</td><td>ansible-playbook deploy.yml</td></tr><tr><td>Inspect</td><td>terraform show</td><td>ansible-inventory --list / facts</td></tr><tr><td>Target</td><td>-target (exceptional use)</td><td>--limit web01</td></tr><tr><td>Drift</td><td>terraform plan</td><td>Check or rerun</td></tr><tr><td>Remove</td><td>terraform destroy</td><td>Explicit cleanup</td></tr></table><p>Check mode cannot fully simulate tasks that depend on changes not actually applied.</p></section><section id="s29"><h2>29. Step 19 — Cleanup</h2><p>Use only on dedicated lab servers. Create cleanup.yml while Nginx is installed:</p><div class="code"><button onclick="copyCode(this)">Copy</button><small>yaml</small><pre>---
+- name: Remove website configuration
+  hosts: webservers
+  become: true
+  tasks:
+    - name: Stop and disable Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: stopped
+        enabled: false
+    - name: Remove website files
+      ansible.builtin.file:
+        path: &quot;{{ item }}&quot;
+        state: absent
+      loop:
+        - /var/www/html/index.html
+        - /var/www/html/style.css
+        - /etc/nginx/conf.d/companyabc.conf
+    - name: Remove Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: absent
+        purge: true</pre></div><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>ansible-playbook cleanup.yml</pre></div><p>This does not delete Azure VMs. Delete the dedicated lab resource group only if it contains no unrelated resources; in shared groups delete only lab resources. If provisioned through Terraform, destroy using the correct project. VMs, disks and public IPs may incur charges even when VMs are deallocated.</p></section><section id="s30"><h2>30. Troubleshooting</h2><table><tr><th>Error</th><th>Solution</th></tr><tr><td>UNREACHABLE / timeout</td><td>Verify IP, NSG, VPN and SSH port</td></tr><tr><td>Permission denied (publickey)</td><td>Verify username and key</td></tr><tr><td>Host key verification failed</td><td>Verify fingerprint before updating trusted records</td></tr><tr><td>Missing sudo password</td><td>Use --ask-become-pass if appropriate</td></tr><tr><td>No hosts matched</td><td>Inspect inventory graph</td></tr><tr><td>YAML syntax error</td><td>Use spaces and correct indentation</td></tr><tr><td>Python missing</td><td>Install Python or correct path</td></tr><tr><td>File not found</td><td>Verify project structure</td></tr><tr><td>HTTP refused</td><td>Check Nginx service</td></tr><tr><td>Browser timeout</td><td>Check HTTP rule and source IP</td></tr><tr><td>Package lock</td><td>Wait for package operation to finish</td></tr></table><div class="code"><button onclick="copyCode(this)">Copy</button><small>bash</small><pre>ansible all -m ping -vvv
+ansible web01 -b -m command -a &quot;systemctl status nginx&quot;
+ansible all -b -m command -a &quot;nginx -t&quot;
+ansible-config dump --only-changed</pre></div></section><section id="s31"><h2>31. Industry-standard structure</h2><div class="code"><button onclick="copyCode(this)">Copy</button><small>text</small><pre>company-automation/
+├── ansible.cfg
+├── site.yml
+├── inventories/
+│   ├── development/hosts.ini
+│   ├── testing/hosts.ini
+│   └── production/hosts.ini
+├── group_vars/webservers.yml
+└── roles/webserver/
+    ├── tasks/main.yml
+    ├── handlers/main.yml
+    ├── templates/index.html.j2
+    ├── files/style.css
+    └── defaults/main.yml</pre></div><p>Use Git, peer review, environment-specific inventories, encrypted secrets, restricted networks, pinned dependencies, CI/CD, AWX or Red Hat Ansible Automation Platform. Production nodes normally use private connectivity rather than public IPs.</p></section><section id="s32"><h2>32. Practical assignment</h2><p>SmartRetail Technologies needs Development and Testing Ubuntu servers. Complete the following tasks.</p><div id="progress">0 / 15 completed</div><progress id="prog" max="15" value="0"></progress><label class="check"><input type="checkbox" onchange="checks()">Verify WSL and Ubuntu</label><label class="check"><input type="checkbox" onchange="checks()">Install Ansible</label><label class="check"><input type="checkbox" onchange="checks()">Generate SSH key</label><label class="check"><input type="checkbox" onchange="checks()">Create two Azure VMs</label><label class="check"><input type="checkbox" onchange="checks()">Configure NSG and verify SSH</label><label class="check"><input type="checkbox" onchange="checks()">Create inventory.ini and ansible.cfg</label><label class="check"><input type="checkbox" onchange="checks()">Ping both servers</label><label class="check"><input type="checkbox" onchange="checks()">Create playbook to install Nginx and Git</label><label class="check"><input type="checkbox" onchange="checks()">Deploy HTML and CSS</label><label class="check"><input type="checkbox" onchange="checks()">Display dynamic hostname and environment</label><label class="check"><input type="checkbox" onchange="checks()">Demonstrate idempotency</label><label class="check"><input type="checkbox" onchange="checks()">Stop and restore Nginx on one server</label><label class="check"><input type="checkbox" onchange="checks()">Demonstrate handler</label><label class="check"><input type="checkbox" onchange="checks()">Remove configuration</label><label class="check"><input type="checkbox" onchange="checks()">Delete dedicated lab infrastructure</label><table><tr><th>Deliverable</th><th>Marks</th></tr><tr><td>Infrastructure</td><td>15</td></tr><tr><td>Ansible and SSH</td><td>10</td></tr><tr><td>Inventory and configuration</td><td>15</td></tr><tr><td>Playbook</td><td>20</td></tr><tr><td>Website both servers</td><td>15</td></tr><tr><td>Idempotency</td><td>10</td></tr><tr><td>Drift</td><td>10</td></tr><tr><td>Documentation and cleanup</td><td>5</td></tr><tr><td>Total</td><td>100</td></tr></table></section><section id="s33"><h2>33. Recap and official references</h2><table><tr><th>Command</th><th>Purpose</th></tr><tr><td>ansible --version</td><td>Verify installation</td></tr><tr><td>ansible-inventory --graph</td><td>Display groups</td></tr><tr><td>ansible all -m ping</td><td>Test nodes</td></tr><tr><td>ansible all -m setup</td><td>Collect facts</td></tr><tr><td>ansible all -m command -a &quot;hostname&quot;</td><td>Run command</td></tr><tr><td>ansible-playbook deploy.yml</td><td>Configure servers</td></tr><tr><td>--syntax-check</td><td>Validate</td></tr><tr><td>--list-hosts</td><td>Target list</td></tr><tr><td>--list-tasks</td><td>Task list</td></tr><tr><td>--check</td><td>Preview supported changes</td></tr><tr><td>--diff</td><td>Show supported differences</td></tr><tr><td>--limit web01</td><td>Target one server</td></tr><tr><td>-e &quot;environment_name=Testing&quot;</td><td>Override variables</td></tr><tr><td>ansible-playbook cleanup.yml</td><td>Remove configurations</td></tr></table><p>Official references: <a href="https://docs.ansible.com/projects/ansible/latest/installation_guide/intro_installation.html">Installation</a> · <a href="https://docs.ansible.com/ansible/latest/inventory_guide/intro_inventory.html">Inventory</a> · <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_intro.html">Playbooks</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/builtin/index.html">Modules</a> · <a href="https://learn.microsoft.com/en-us/azure/virtual-machines/linux/">Azure Linux VMs</a>.</p><p>Commands are illustrative and have not been executed against your Azure subscription. IPs, permissions, VM availability and initial configuration vary.</p><div class="flow"><div>Terraform provisions</div> <span>→</span> <div>Ansible configures</div> <span>→</span> <div>Applications run</div></div></section><footer>ITTechGenie | Ansible learning guide</footer></main><script>function copyCode(b){const t=b.parentElement.querySelector('pre').textContent;const done=()=>{b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1300)};if(navigator.clipboard){navigator.clipboard.writeText(t).then(done).catch(()=>fallback(t,done))}else fallback(t,done)}function fallback(t,done){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();if(document.execCommand('copy'))done();a.remove()}function server(n){document.getElementById('address').textContent='http://203.0.113.'+(9+n);document.getElementById('hostname').textContent='ansible-web-0'+n;document.getElementById('alias').textContent='web0'+n}let fixed=false;function repair(){fixed=!fixed;const d=document.getElementById('drift');d.className=fixed?'good':'bad';d.textContent='Server 1: Nginx '+(fixed?'running':'stopped');document.getElementById('repair').textContent=fixed?'Simulate configuration drift':'Run Ansible playbook';document.getElementById('driftmsg').textContent=fixed?'Ansible restored server 1. Server 2 required no service change.':'Simulation: server 1 differs from desired state.'}function checks(){const n=document.querySelectorAll('.check input:checked').length;document.getElementById('progress').textContent=n+' / 15 completed';document.getElementById('prog').value=n}function filterNav(q){document.querySelectorAll('nav a').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(q.toLowerCase()))}if(innerWidth<=800)document.body.classList.add('closed');document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>{if(innerWidth<=800)document.body.classList.add('closed')}));document.querySelectorAll('pre').forEach(pre=>{const lines=pre.textContent.split('
+');pre.replaceChildren(...lines.map((line,i)=>{const s=document.createElement('span');if(/^\s*(#|\/\/)/.test(line))s.className='comment';s.textContent=line+(i<lines.length-1?'
+':'');return s}))});</script></body></html>
