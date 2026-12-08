@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory Lookup</title>
+</head>
+<body>
+  <h1>Inventory Lookup</h1>
+  <p>Check whether a laptop is in stock.</p>
+
+  <button type="button" data-mode="normal">Normal lookup</button>
+  <button type="button" data-mode="slow">Slow lookup</button>
+  <button type="button" data-mode="fail">Failed lookup</button>
+  <button type="button" data-mode="unknown">Unknown lookup</button>
+  <p id="result" role="status">Choose a lookup.</p>
+
+  <script>
+    const result = document.querySelector("#result");
+    const buttons = Array.from(document.querySelectorAll("[data-mode]"));
+
+    async function runLookup(mode) {
+        console.log(`Running lookup in ${mode} mode…`);
+      buttons.forEach(button => { button.disabled = true; });
+      result.textContent = "Checking inventory…";
+      const started = performance.now();
+
+      try {
+        const response = await fetch(`/api/lookup/${mode}`, {
+          cache: "no-store"
+        });
+        const data = await response.json();
+        const elapsed = Math.round(performance.now() - started);
+
+        result.textContent =
+          `HTTP ${response.status} | ${elapsed} ms | ${data.message}`;
+      } catch {
+        result.textContent = "Could not read a response from the API.";
+      } finally {
+        buttons.forEach(button => { button.disabled = false; });
+      }
+    }
+
+    buttons.forEach(button => {
+      button.addEventListener("click", () => runLookup(button.dataset.mode));
+    });
+  </script>
+</body>
+</html>
