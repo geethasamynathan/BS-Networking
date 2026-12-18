@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ParcelDesk | Dispatch workspace</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><div class="brand"><span class="logo">P</span> ParcelDesk</div><span>Dispatch workspace</span></header>
+<main><div class="heading"><div><p class="eyebrow">OPERATIONS / SHIPMENTS</p><h1>Shipment register</h1><p>Book, track and dispatch parcels from this branch.</p></div><button id="refresh" class="secondary">Refresh list</button></div>
+<div class="columns"><section><h2>New shipment</h2><form id="booking"><label>Destination<select name="destination" required><option>Coimbatore</option><option>Chennai</option><option>Bengaluru</option><option>Madurai</option><option>Kochi</option><option>Hyderabad</option></select></label><label>Service<select name="service"><option>Standard</option><option>Express</option></select></label><button>Book shipment</button></form></section>
+<section><h2>Track shipment</h2><form id="tracking"><label>Shipment reference<input name="id" placeholder="PD-1051" required></label><button>Find shipment</button></form><div id="trackResult" class="track"></div></section></div>
+<div id="notice" role="status" aria-live="polite">Ready.</div>
+<section class="register"><h2>Recent shipments <span id="count"></span></h2><div class="tablewrap"><table><thead><tr><th>Reference</th><th>Destination</th><th>Service</th><th>Status</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<footer>ParcelDesk · Training environment. Use sample shipment data only.</footer></main><script src="/app.js"></script></body></html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SRE Practical Assignment | ParcelDesk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#243447;background:#e9edf0;font:15px/1.6 Arial,sans-serif}main{max-width:1050px;margin:26px auto;background:#fff;padding:40px 48px;border:1px solid #cbd5de}header{border-bottom:3px solid #234857;padding-bottom:18px;margin-bottom:25px}.top{font-size:13px;color:#526674;text-transform:uppercase;letter-spacing:1.3px}h1{margin:6px 0;font-size:30px;line-height:1.2;color:#183b4c}h2{margin-top:32px;font-size:20px;color:#183b4c;border-bottom:1px solid #ccd8df;padding-bottom:6px}h3{font-size:16px;margin-top:23px;color:#254e5c}p{margin:10px 0}.meta{display:flex;gap:25px;flex-wrap:wrap;font-size:13px;color:#4b5c67}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}th,td{border:1px solid #b9c7cf;padding:9px 10px;vertical-align:top;text-align:left}th{background:#e8eff2;color:#203e4e}tr:nth-child(even){background:#fafbfc}.note{border-left:4px solid #447d84;background:#eff5f5;padding:12px 16px;margin:16px 0}ul,ol{padding-left:23px}li{margin:5px 0}code{font-family:monospace;color:#244f63;background:#f1f5f6;overflow-wrap:anywhere}.check{list-style:none;padding-left:0}.check input{margin-right:8px}button{float:right;border:1px solid #69838f;background:white;color:#234857;padding:8px 14px;border-radius:4px;cursor:pointer}footer{border-top:1px solid #cbd5de;margin-top:30px;padding-top:12px;color:#657481;font-size:12px}@media(max-width:650px){main{margin:0;padding:20px 14px}table{font-size:12px}td,th{padding:6px}h1{font-size:24px}}@media print{body{background:#fff}main{margin:0;padding:0;border:0;max-width:none}button{display:none}tr{break-inside:avoid}h2,h3{break-after:avoid}thead{display:table-header-group}}
+</style></head><body><main>
+<header><button onclick="window.print()">Print assignment</button><div class="top">Practical assessment · Site Reliability Engineering</div><h1>ParcelDesk – Service monitoring and incident response</h1><p>Participant assignment | Grafana + Prometheus | Linux VM</p><div class="meta"><span>Suggested duration: 4–5 hours</span><span>Marks: 100</span><span>Mode: Individual or team of 2</span></div></header>
+<h2>1. Background</h2><p>ParcelDesk is used by a branch operations team to book and dispatch shipments. The application is running on a VM. During business hours, staff have reported that tracking is sometimes slow and dispatch requests occasionally fail. The support team currently has no common view of service health.</p>
+<p>You are assigned as the SRE responsible for observability on this application. Deploy the supplied application, establish baseline measurements, build a Grafana dashboard, configure alerts and demonstrate how you would diagnose and recover from an incident.</p>
+<div class="note"><strong>Important:</strong> The application already exposes metrics. Dashboard design, PromQL, alert rules, interpretation and incident evidence are your responsibility. Do not import a community dashboard as your final submission. Screenshots without validated queries and actual incident evidence are not sufficient.</div>
+<h2>2. Task A – Deployment and data validation</h2><ol><li>Deploy the application and monitoring stack on your assigned Ubuntu VM using README.md.</li><li>Use the website to book a shipment, track it and dispatch it. Try an invalid reference and explain the resulting client error.</li><li>Confirm that the application and VM exporter targets are UP in Prometheus. Add Prometheus as a Grafana data source.</li><li>Verify that application counters and duration metrics are present. Start workload generation; confirm the values change after scrapes.</li><li>Record the VM identifier, service addresses (redact sensitive access information), scrape interval and initial verification screenshots.</li></ol>
+<h2>3. Task B – Build an operations dashboard</h2><p>Dashboard name: <strong>ParcelDesk | Service Reliability | &lt;Team/Name&gt;</strong>. Use dashboard rows to separate service overview, API health, business impact and VM resources. The following are required panels; select an appropriate visualization and justify alternatives where applicable.</p>
+<h3>Service overview and golden signals</h3>
+<table><thead><tr><th>Panel</th><th>Expected measurement</th><th>Suggested visualization / unit</th></tr></thead><tbody>
+<tr><td>1. Service scrape health</td><td>App target UP/DOWN; show missing data separately. Do not label scrape success as user availability.</td><td>Stat, status mapping</td></tr>
+<tr><td>2. Request volume</td><td>Completed HTTP API requests in selected dashboard time range, accounting for counter resets.</td><td>Stat, requests</td></tr>
+<tr><td>3. Traffic</td><td>Request throughput over time; show total and per operation where useful.</td><td>Time series, requests/sec</td></tr>
+<tr><td>4. Server error rate</td><td>5xx responses / all completed API responses, on the same 2-minute window.</td><td>Time series or gauge, percent</td></tr>
+<tr><td>5. Mean latency</td><td>Average time per completed API request; derive from histogram sum and count, 2-minute rate.</td><td>Time series, ms</td></tr>
+<tr><td>6. p50/p95/p99 latency</td><td>Percentiles of successful responses (2xx), 5-minute rolling histogram, with p95 500 ms threshold.</td><td>Time series, ms</td></tr>
+<tr><td>7. Concurrent requests</td><td>Current in-flight requests; show effect of workload and slow processing.</td><td>Time series, requests</td></tr>
+</tbody></table>
+<h3>API health and business operations</h3>
+<table><thead><tr><th>Panel</th><th>Expected measurement</th><th>Suggested visualization / unit</th></tr></thead><tbody>
+<tr><td>8. HTTP response split</td><td>2xx, 4xx and 5xx completed response rates or counts; show separate legend categories.</td><td>Stacked time series or bar chart</td></tr>
+<tr><td>9. Error by operation</td><td>5xx count or throughput by method and route; identify problematic operation.</td><td>Bar chart or table</td></tr>
+<tr><td>10. Endpoint latency</td><td>p95 successful request latency by method + route; avoid averaging percentile values.</td><td>Time series, ms</td></tr>
+<tr><td>11. Booked vs dispatched</td><td>Compare rates of successful bookings and dispatches; explain the difference.</td><td>Time series, events/sec</td></tr>
+<tr><td>12. Failed dispatch attempts</td><td>Number during selected time range; distinguish failures from unique shipments.</td><td>Stat, events</td></tr>
+<tr><td>13. Dispatch backlog</td><td>Current pending shipments, over time; correlate with dispatch errors.</td><td>Time series, shipments</td></tr>
+</tbody></table>
+<h3>VM infrastructure and resource saturation</h3>
+<table><thead><tr><th>Panel</th><th>Expected measurement</th><th>Suggested visualization / unit</th></tr></thead><tbody>
+<tr><td>14. CPU utilization</td><td>Host non-idle CPU percentage across cores, derived from CPU-time counters.</td><td>Time series, %</td></tr>
+<tr><td>15. Memory utilization</td><td>Used percentage using total and available memory.</td><td>Gauge or time series, %</td></tr>
+<tr><td>16. Root filesystem usage</td><td>Percentage unavailable to ordinary users using available/size, root filesystem only.</td><td>Gauge, %</td></tr>
+<tr><td>17. Application resource usage</td><td>Process resident memory and/or process CPU consumption (show units: MiB / CPU cores).</td><td>Time series, suitable unit</td></tr>
+</tbody></table>
+<h3>Service level objectives</h3>
+<table><thead><tr><th>Panel</th><th>Expected measurement</th><th>Suggested visualization / unit</th></tr></thead><tbody>
+<tr><td>18. Request success SLI</td><td>2xx / (2xx + 5xx), over selected time range. Lab target 99.5%. Exclude client errors.</td><td>Stat, %</td></tr>
+<tr><td>19. Error budget consumption</td><td>Failed eligible requests divided by allowed failures (0.5% of eligible requests). Show percentage of budget consumed, including over 100% when breached. No traffic means undefined.</td><td>Stat, %</td></tr>
+</tbody></table>
+<p><strong>Dashboard standards:</strong></p><ul><li>Add working variables for instance (application target) and API route; multi-select and All where appropriate. Use them consistently in relevant service panels. Keep host panels on the VM job.</li><li>Set time range and refresh (e.g. Last 15 minutes, 10s refresh). Use human-readable names, units, legends and thresholds. Do not use pie charts for time trends.</li><li>Use consistent window lengths for rate and ratio comparisons. Avoid raw cumulative counters for throughput, division by zero, or silently replacing missing traffic with success.</li><li>Use green for healthy, amber for warning, red for critical. State whether a percentage is 0–100 or 0–1. Include panel descriptions for SLI and p95.</li><li>Add timestamps/annotations for fault start and recovery. Demonstrate filter interaction and compare normal vs degraded time ranges. Keep the dashboard readable at a typical laptop resolution.</li></ul>
+<h2>4. Task C – Alerting and triage</h2><p>Create the following Grafana-managed alert rules. Conditions are lab thresholds, not universal production defaults. Use a 30-second evaluation interval where supported, sensible labels (service, severity, team), clear summary, description and runbook steps. Do not use dashboard variables in alert queries. Use an explicit job/operation scope.</p>
+<table><thead><tr><th>Rule</th><th>Condition</th><th>Pending period</th><th>Severity</th></tr></thead><tbody>
+<tr><td>High server error rate</td><td>5xx percentage &gt; 5% over 2m, with positive traffic; no traffic must not create a false error rate.</td><td>1 min</td><td>Critical</td></tr>
+<tr><td>High API latency</td><td>p95 successful API request duration &gt; 500 ms over 5m.</td><td>1 min</td><td>Warning</td></tr>
+<tr><td>Application scrape failure</td><td>App target up = 0; additionally explain how missing series/data-source errors are handled.</td><td>1 min</td><td>Critical</td></tr>
+<tr><td>Host CPU saturation</td><td>Host CPU utilization &gt; 80% over 2m.</td><td>2 min</td><td>Warning</td></tr>
+<tr><td>Low host disk space</td><td>Root filesystem available &lt; 15% of total.</td><td>2 min</td><td>Warning</td></tr>
+</tbody></table>
+<p>Demonstrate Pending, Alerting and Normal states for the first three rules using fault injection. It is sufficient to verify query and threshold preview for CPU and disk: do not fill the disk or stress a shared VM. Optional: configure a trainer-approved email or webhook contact point and show successful test delivery; alert-state evidence is required even without a notification channel.</p>
+<h2>5. Task D – Run the incident exercise</h2><p>Use a continuous workload with three workers as described in README. Record wall-clock times and use the same time range when comparing panels. Run stages independently so that rate windows can settle. Adjust duration if alert evaluation requires more time.</p>
+<table><thead><tr><th>Stage</th><th>Suggested time</th><th>Expected work / evidence</th></tr></thead><tbody>
+<tr><td>Healthy baseline</td><td>6 min</td><td>Use normal mode. Capture traffic, success SLI, error rate, latency and resources. Record baseline values.</td></tr>
+<tr><td>Slow response</td><td>6 min</td><td>Switch to slow mode. Identify changes in p95, traffic, concurrency; verify latency alert and compare with host CPU/memory. Explain why closed-loop traffic may reduce RPS.</td></tr>
+<tr><td>Recovery</td><td>6 min</td><td>Reset normal and keep workload running. Verify p95 returns under threshold after old samples age out. Capture recovered alert.</td></tr>
+<tr><td>Dispatch failures</td><td>4 min</td><td>Switch to dispatch-error. Identify endpoint and 503s, show impact on booking/dispatch throughput and backlog, and verify error alert. Confirm via app logs.</td></tr>
+<tr><td>Recovery</td><td>4 min</td><td>Reset normal; capture improved error rate and successful dispatch. Explain why backlog may remain (failed shipments need retry).</td></tr>
+<tr><td>Service interruption</td><td>90 sec + recovery</td><td>Stop traffic, stop app, capture down state and alert (extend interruption if needed for evaluation). Start app and restart workload. Confirm health and explain counter reset and in-memory data loss.</td></tr>
+</tbody></table>
+<p>For the dispatch incident, calculate detection time (alert fires minus incident start) and recovery verification time (healthy evidence minus mitigation time). Explain whether the threshold and pending duration helped avoid noisy alerts. Complete the supplied incident report template with evidence and at least two preventive recommendations.</p>
+<div class="note"><strong>Professional expectation:</strong> Distinguish symptoms from cause. A 503 at dispatch does not prove CPU saturation; a Prometheus target being UP does not guarantee all user operations succeed. A dashboard must help the on-call engineer decide where to investigate next.</div>
+<h2>6. Task E – Submission checklist</h2>
+<ul class="check"><li><label><input type="checkbox"> VM deployment evidence and healthy Prometheus targets</label></li><li><label><input type="checkbox"> Grafana dashboard export (.json) with all required panels and variables</label></li><li><label><input type="checkbox"> Screenshots of baseline, slow, dispatch failure, outage and recovery with visible time range</label></li><li><label><input type="checkbox"> Alert rule definitions, alert states, evaluation conditions and recovery evidence</label></li><li><label><input type="checkbox"> Query inventory: panel name, PromQL, unit, interpretation and validation method</label></li><li><label><input type="checkbox"> Filled incident report with relevant sanitized log entries</label></li><li><label><input type="checkbox"> 5-minute live demonstration: explain request rate vs total, p95, SLI and error budget</label></li></ul>
+<p>Submit one ZIP named <code>ParcelDesk_SRE_&lt;ParticipantName&gt;.zip</code>. Never include passwords, private keys, .env files or real customer data. Include dashboard JSON, report and evidence folders.</p>
+<h2>7. Evaluation rubric (100 marks)</h2>
+<table><thead><tr><th>Assessment criterion</th><th>Marks</th><th>What will be evaluated</th></tr></thead><tbody>
+<tr><td>Application deployment and data validation</td><td>10</td><td>Functional transactions, scrape health, correct data source and VM evidence.</td></tr>
+<tr><td>Golden signals and query correctness</td><td>20</td><td>Panels 1–7; correct rates, counts, histograms, error ratio, units and reset behavior.</td></tr>
+<tr><td>API and business monitoring</td><td>15</td><td>Panels 8–13; meaningful operation breakdown and business impact correlation.</td></tr>
+<tr><td>VM infrastructure monitoring</td><td>10</td><td>Panels 14–17; correct resource semantics and host source.</td></tr>
+<tr><td>SLO and error budget</td><td>10</td><td>Panels 18–19, eligibility and no-traffic handling, accurate interpretation.</td></tr>
+<tr><td>Dashboard usability</td><td>10</td><td>Layout, variables, thresholds, annotations, refresh and meaningful legends.</td></tr>
+<tr><td>Alert configuration and validation</td><td>15</td><td>Rules, pending periods, lifecycle evidence, routing and no-data handling.</td></tr>
+<tr><td>Incident investigation and recovery</td><td>10</td><td>Timeline, correct diagnosis, recovery proof, report and recommendations.</td></tr>
+<tr><th>Total</th><th>100</th><th></th></tr>
+</tbody></table>
+<p>For each criterion: full marks for correct, independently validated work; about half for partially correct work with incomplete evidence; zero for missing or unrelated work. A visually attractive dashboard alone does not earn marks for incorrect queries.</p>
+<footer>ParcelDesk | SRE Practice Assignment · Lab thresholds are for training only.</footer>
+</main></body></html>
