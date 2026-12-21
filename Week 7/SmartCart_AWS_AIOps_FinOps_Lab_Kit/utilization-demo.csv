@@ -1,0 +1,8 @@
+Day,AverageCPU,P95CPU,PeakMemory
+Monday,7,16,24
+Tuesday,9,18,26
+Wednesday,8,20,28
+Thursday,6,15,22
+Friday,10,22,30
+Saturday,3,8,15
+Sunday,2,6,12

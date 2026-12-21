@@ -1,0 +1,4 @@
+Recommendation,Resource,EstimatedMonthlySavingsUSD,EvidenceRequired,Decision,Approver,Date,RollbackPlan
+Right-size,EC2,73,Historical CPU memory and load test,Pending,,,Restore previous type
+Cleanup,Example 100 GB unattached EBS,10,Ownership retention and backup,Pending,,,Restore approved snapshot if needed
+Schedule,Example dev fleet,261,Business hours and scheduled jobs,Pending,,,Disable schedule

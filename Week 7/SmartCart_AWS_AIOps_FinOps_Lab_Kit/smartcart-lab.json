@@ -1,0 +1,504 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Short-lived SmartCart AIOps and FinOps training lab. Deploy in Mumbai; instructor IPv4 /32 only.",
+  "Parameters": {
+    "TrainerCIDR": {
+        "Type": "String",
+        "Default": "103.158.145.64/27",
+        "Description": "Select the approved trainer IPv4 CIDR range",
+        "AllowedValues": [
+            "103.158.145.64/27",
+            "103.158.145.73/32",
+            "103.158.145.93/32"
+        ],
+        "ConstraintDescription": "Use an approved trainer IPv4 address or CIDR range."
+    },
+    "LatestAmi": {
+      "Type": "AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>",
+      "Default": "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+    }
+  },
+  "Resources": {
+    "LabVPC": {
+      "Type": "AWS::EC2::VPC",
+      "Properties": {
+        "CidrBlock": "10.42.0.0/16",
+        "EnableDnsSupport": true,
+        "EnableDnsHostnames": true,
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "SmartCartAIOps"
+          },
+          {
+            "Key": "Environment",
+            "Value": "Training"
+          }
+        ]
+      }
+    },
+    "InternetGateway": {
+      "Type": "AWS::EC2::InternetGateway",
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "SmartCartAIOps"
+          },
+          {
+            "Key": "Environment",
+            "Value": "Training"
+          }
+        ]
+      }
+    },
+    "GatewayAttachment": {
+      "Type": "AWS::EC2::VPCGatewayAttachment",
+      "Properties": {
+        "VpcId": {
+          "Ref": "LabVPC"
+        },
+        "InternetGatewayId": {
+          "Ref": "InternetGateway"
+        }
+      }
+    },
+    "PublicSubnet": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Ref": "LabVPC"
+        },
+        "CidrBlock": "10.42.1.0/24",
+        "AvailabilityZone": {
+          "Fn::Select": [
+            0,
+            {
+              "Fn::GetAZs": ""
+            }
+          ]
+        },
+        "MapPublicIpOnLaunch": true,
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "SmartCartAIOps"
+          },
+          {
+            "Key": "Environment",
+            "Value": "Training"
+          }
+        ]
+      }
+    },
+    "RouteTable": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {
+        "VpcId": {
+          "Ref": "LabVPC"
+        },
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "SmartCartAIOps"
+          },
+          {
+            "Key": "Environment",
+            "Value": "Training"
+          }
+        ]
+      }
+    },
+    "InternetRoute": {
+      "Type": "AWS::EC2::Route",
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "RouteTable"
+        },
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "GatewayId": {
+          "Ref": "InternetGateway"
+        }
+      },
+      "DependsOn": "GatewayAttachment"
+    },
+    "SubnetRoute": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "SubnetId": {
+          "Ref": "PublicSubnet"
+        },
+        "RouteTableId": {
+          "Ref": "RouteTable"
+        }
+      }
+    },
+    "WebSecurityGroup": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "Trainer IPv4 only; no SSH",
+        "VpcId": {
+          "Ref": "LabVPC"
+        },
+        "SecurityGroupIngress": [
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 8080,
+            "ToPort": 8080,
+            "CidrIp": {
+              "Ref": "TrainerCIDR"
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "SmartCartAIOps"
+          },
+          {
+            "Key": "Environment",
+            "Value": "Training"
+          }
+        ]
+      }
+    },
+    "LambdaRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "SmartCartAIOps"
+          },
+          {
+            "Key": "Environment",
+            "Value": "Training"
+          }
+        ]
+      }
+    },
+    "OrdersLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${AWS::StackName}-orders"
+        },
+        "RetentionInDays": 3,
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "SmartCartAIOps"
+          },
+          {
+            "Key": "Environment",
+            "Value": "Training"
+          }
+        ]
+      }
+    },
+    "OrdersFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${AWS::StackName}-orders"
+        },
+        "Runtime": "python3.12",
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "ZipFile": "import json\nimport random\nimport time\n\ndef handler(event, context):\n    mode = event.get(\"mode\", \"normal\")\n    if mode not in (\"normal\", \"payment\", \"database\", \"slow\"):\n        raise ValueError(\"Unsupported lab mode\")\n    if mode == \"slow\":\n        time.sleep(2)\n    count = 80 if mode == \"normal\" else 30\n    for i in range(count):\n        status, message = 200, \"Order processed\"\n        latency = random.randint(30, 100)\n        if mode == \"payment\" and i % 3 == 0:\n            status, message = 504, \"Payment gateway timeout\"\n        elif mode == \"database\" and i % 3 == 0:\n            status, message = 503, \"Database connection pool exhausted\"\n        elif mode == \"slow\":\n            latency = random.randint(1500, 2500)\n        print(json.dumps({\"event\":\"order\", \"mode\":mode, \"status\":status,\n                          \"message\":message, \"latency_ms\":latency}))\n    if mode in (\"payment\", \"database\"):\n        raise RuntimeError(\"Simulated checkout \" + mode + \" failure\")\n    return {\"ok\": True, \"mode\":mode, \"synthetic_orders\":count,\n            \"message\":\"Orders processed (synthetic data only)\"}\n"
+        },
+        "Timeout": 10,
+        "MemorySize": 128,
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "SmartCartAIOps"
+          },
+          {
+            "Key": "Environment",
+            "Value": "Training"
+          }
+        ]
+      },
+      "DependsOn": "OrdersLogGroup"
+    },
+    "WebRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ec2.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore"
+          },
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/CloudWatchAgentServerPolicy"
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "InvokeOnlyLabOrders",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "lambda:InvokeFunction",
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "OrdersFunction",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "SmartCartAIOps"
+          },
+          {
+            "Key": "Environment",
+            "Value": "Training"
+          }
+        ]
+      }
+    },
+    "WebProfile": {
+      "Type": "AWS::IAM::InstanceProfile",
+      "Properties": {
+        "Roles": [
+          {
+            "Ref": "WebRole"
+          }
+        ]
+      }
+    },
+    "WebInstance": {
+      "Type": "AWS::EC2::Instance",
+      "Properties": {
+        "ImageId": {
+          "Ref": "LatestAmi"
+        },
+        "InstanceType": "t3.micro",
+        "SubnetId": {
+          "Ref": "PublicSubnet"
+        },
+        "SecurityGroupIds": [
+          {
+            "Ref": "WebSecurityGroup"
+          }
+        ],
+        "IamInstanceProfile": {
+          "Ref": "WebProfile"
+        },
+        "Monitoring": true,
+        "CreditSpecification": {
+          "CPUCredits": "standard"
+        },
+        "MetadataOptions": {
+          "HttpTokens": "required",
+          "HttpEndpoint": "enabled"
+        },
+        "UserData": {
+          "Fn::Base64": {
+            "Fn::Sub": "#!/bin/bash\nset -euxo pipefail\nsystemctl enable --now amazon-ssm-agent || true\ncommand -v python3 || dnf install -y python3\ncommand -v aws || dnf install -y awscli2\nmkdir -p /opt/smartcart\ncat >/opt/smartcart/app.py <<'APP'\nimport json, os, subprocess, tempfile\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\nfrom pathlib import Path\n\nFUNCTION = os.environ.get(\"LAMBDA_FUNCTION\", \"smartcart-demo-orders\")\nREGION = os.environ.get(\"AWS_DEFAULT_REGION\", \"ap-south-1\")\nPAGE = Path(__file__).with_name(\"index.html\").read_bytes()\n\ndef invoke(mode):\n    with tempfile.TemporaryDirectory() as d:\n        target = Path(d) / \"output.json\"\n        p = subprocess.run([\"aws\",\"lambda\",\"invoke\",\"--function-name\",FUNCTION,\n           \"--region\",REGION,\"--cli-binary-format\",\"raw-in-base64-out\",\n           \"--payload\",json.dumps({\"mode\":mode}),\"--no-cli-pager\",str(target)],\n           capture_output=True,text=True,timeout=25,check=True)\n        metadata=json.loads(p.stdout)\n        response=json.loads(target.read_text())\n        if metadata.get(\"FunctionError\"):\n            return 503, {\"ok\":False, \"mode\":mode, \"message\":response.get(\"errorMessage\",\"Lambda failure\")}\n        return 200, response\n\nclass Handler(BaseHTTPRequestHandler):\n    def send(self, status, body, content_type):\n        self.send_response(status)\n        self.send_header(\"Content-Type\", content_type)\n        self.send_header(\"Content-Length\", str(len(body)))\n        self.send_header(\"Cache-Control\", \"no-store\")\n        self.end_headers()\n        self.wfile.write(body)\n    def output(self,status,data):\n        self.send(status,json.dumps(data).encode(),\"application/json\")\n    def do_GET(self):\n        if self.path == \"/\":\n            self.send(200,PAGE,\"text/html; charset=utf-8\")\n        elif self.path == \"/health\":\n            self.output(200,{\"status\":\"EC2 web server ready\"})\n        else:\n            self.output(404,{\"error\":\"not found\"})\n    def do_POST(self):\n        if self.path != \"/api/order\":\n            return self.output(404,{\"error\":\"not found\"})\n        try:\n            n=int(self.headers.get(\"Content-Length\",\"0\"))\n            if not 1<=n<=512:\n                return self.output(400,{\"error\":\"invalid request length\"})\n            data=json.loads(self.rfile.read(n))\n            mode=data.get(\"mode\")\n            if mode not in (\"normal\",\"payment\",\"database\",\"slow\"):\n                return self.output(400,{\"error\":\"invalid mode\"})\n        except (ValueError, AttributeError):\n            return self.output(400,{\"error\":\"invalid JSON\"})\n        try:\n            status,data=invoke(mode)\n            self.output(status,data)\n        except Exception as e:\n            print(\"Backend error:\", repr(e),flush=True)\n            self.output(502,{\"error\":\"Lambda invocation failed. Check EC2 role, AWS CLI and systemd logs.\"})\n\nif __name__ == \"__main__\":\n    HTTPServer((\"0.0.0.0\",8080),Handler).serve_forever()\nAPP\ncat >/opt/smartcart/index.html <<'HTML'\n<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>SmartCart | Operations Lab</title><style>\n*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#142338;font:16px system-ui,sans-serif}header{background:#142338;color:white;padding:24px 5%}header small{color:#a9e5dd}main{max-width:1050px;margin:auto;padding:30px 16px}h1{margin:8px 0}h2{margin-top:0}p{line-height:1.5;color:#46566b}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}article,section{background:white;border:1px solid #dbe3eb;border-radius:12px;padding:20px;margin-bottom:16px}article b{font-size:30px;display:block;color:#116b67}button{font:inherit;cursor:pointer;border:0;border-radius:8px;background:#176b68;color:white;padding:14px;margin:5px 5px 5px 0}button.fault{background:#a33b33}button.slow{background:#946419}button:disabled{opacity:.5;cursor:wait}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#142338;color:#e9f2ff;padding:16px;border-radius:8px;min-height:100px}footer{color:#53667c;font-size:13px}\n</style></head><body><header><small>SMARTCART / TRAINING ENVIRONMENT</small><h1>Order service operations</h1></header><main><p>Run synthetic order batches, inject a controlled failure and investigate the real AWS telemetry. No payments or customer records are processed.</p><div class=\"grid\"><article>Batch requests<b id=\"total\">0</b></article><article>Successful batches<b id=\"good\">0</b></article><article>Failed batches<b id=\"bad\">0</b></article></div><section><h2>Traffic controls</h2><button data-mode=\"normal\">Normal orders</button><button class=\"fault\" data-mode=\"payment\">Payment failure</button><button class=\"fault\" data-mode=\"database\">Database failure</button><button class=\"slow\" data-mode=\"slow\">Slow checkout</button><p>Each click invokes Lambda exactly once. Counts above are browser-session batch counters, not individual transaction counts.</p></section><section><h2>Latest response</h2><pre id=\"result\" aria-live=\"polite\">Ready to invoke the order service.</pre></section><footer>EC2 \u2192 IAM-authorized Lambda \u2192 CloudWatch \u00b7 Training only</footer></main><script>\nlet total=0,good=0,bad=0;\nconst buttons=[...document.querySelectorAll('button')], result=document.getElementById('result');\nbuttons.forEach(b=>b.onclick=async()=>{buttons.forEach(x=>x.disabled=true);result.textContent='Invoking Lambda\u2026';let start=performance.now();total++;try{const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:b.dataset.mode})});const data=await r.json();if(r.ok)good++;else bad++;result.textContent='HTTP '+r.status+' | '+Math.round(performance.now()-start)+' ms\\n'+JSON.stringify(data,null,2)}catch(e){bad++;result.textContent='Request failed: '+e.message}finally{for(const [id,v] of Object.entries({total,good,bad}))document.getElementById(id).textContent=v;buttons.forEach(x=>x.disabled=false)}});\n</script></body></html>\nHTML\ncat >/etc/systemd/system/smartcart.service <<'UNIT'\n[Unit]\nDescription=SmartCart lab web application\nAfter=network-online.target\nWants=network-online.target\n[Service]\nType=simple\nUser=ec2-user\nEnvironment=AWS_DEFAULT_REGION=${AWS::Region}\nEnvironment=LAMBDA_FUNCTION=${OrdersFunction}\nEnvironment=AWS_PAGER=\nWorkingDirectory=/opt/smartcart\nExecStart=/usr/bin/python3 /opt/smartcart/app.py\nRestart=on-failure\n[Install]\nWantedBy=multi-user.target\nUNIT\nsystemctl daemon-reload\nsystemctl enable --now smartcart\n# Optional memory telemetry; web application remains available if agent setup fails.\nif dnf install -y amazon-cloudwatch-agent; then\ncat >/opt/aws/amazon-cloudwatch-agent/etc/smartcart.json <<'CFG'\n{\"agent\": {\"metrics_collection_interval\": 60}, \"metrics\": {\"namespace\": \"CWAgent\", \"append_dimensions\": {\"InstanceId\": \"${!aws:InstanceId}\"}, \"metrics_collected\": {\"mem\": {\"measurement\": [\"mem_used_percent\"], \"metrics_collection_interval\": 60}}}}\nCFG\n/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s -c file:/opt/aws/amazon-cloudwatch-agent/etc/smartcart.json || true\nfi\n"
+          }
+        },
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "SmartCartAIOps"
+          },
+          {
+            "Key": "Environment",
+            "Value": "Training"
+          },
+          {
+            "Key": "Name",
+            "Value": "SmartCart-Web"
+          }
+        ]
+      },
+      "DependsOn": [
+        "InternetRoute",
+        "SubnetRoute"
+      ]
+    },
+    "IdleVolume": {
+      "Type": "AWS::EC2::Volume",
+      "Properties": {
+        "AvailabilityZone": {
+          "Fn::Select": [
+            0,
+            {
+              "Fn::GetAZs": ""
+            }
+          ]
+        },
+        "Size": 1,
+        "VolumeType": "gp3",
+        "Encrypted": true,
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "SmartCartAIOps"
+          },
+          {
+            "Key": "Environment",
+            "Value": "Training"
+          },
+          {
+            "Key": "Name",
+            "Value": "SmartCart-IdleDemo"
+          }
+        ]
+      }
+    },
+    "EvidenceBucket": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true
+        },
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        },
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "SmartCartAIOps"
+          },
+          {
+            "Key": "Environment",
+            "Value": "Training"
+          }
+        ]
+      }
+    },
+    "ErrorAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmName": {
+          "Fn::Sub": "${AWS::StackName}-LambdaErrors"
+        },
+        "AlarmDescription": "At least one failed Lambda invocation in one minute; no automation action",
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Errors",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "OrdersFunction"
+            }
+          }
+        ],
+        "Statistic": "Sum",
+        "Period": 60,
+        "EvaluationPeriods": 1,
+        "DatapointsToAlarm": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching"
+      }
+    },
+    "Dashboard": {
+      "Type": "AWS::CloudWatch::Dashboard",
+      "Properties": {
+        "DashboardName": {
+          "Fn::Sub": "${AWS::StackName}-Operations"
+        },
+        "DashboardBody": {
+          "Fn::Sub": "{\"start\": \"-PT30M\", \"widgets\": [{\"type\": \"metric\", \"x\": 0, \"y\": 0, \"width\": 12, \"height\": 6, \"properties\": {\"metrics\": [[\"AWS/Lambda\", \"Invocations\", \"FunctionName\", \"${OrdersFunction}\"], [\"AWS/Lambda\", \"Errors\", \"FunctionName\", \"${OrdersFunction}\"]], \"region\": \"${AWS::Region}\", \"title\": \"Lambda invocations and errors\", \"view\": \"timeSeries\", \"period\": 60, \"stat\": \"Sum\"}}, {\"type\": \"metric\", \"x\": 12, \"y\": 0, \"width\": 12, \"height\": 6, \"properties\": {\"metrics\": [[\"AWS/Lambda\", \"Duration\", \"FunctionName\", \"${OrdersFunction}\"]], \"region\": \"${AWS::Region}\", \"title\": \"Lambda duration (ms)\", \"view\": \"timeSeries\", \"period\": 60, \"stat\": \"Average\"}}, {\"type\": \"metric\", \"x\": 0, \"y\": 6, \"width\": 12, \"height\": 6, \"properties\": {\"metrics\": [[\"AWS/EC2\", \"CPUUtilization\", \"InstanceId\", \"${WebInstance}\"]], \"region\": \"${AWS::Region}\", \"title\": \"EC2 CPU %\", \"view\": \"timeSeries\", \"period\": 60, \"stat\": \"Average\"}}, {\"type\": \"metric\", \"x\": 12, \"y\": 6, \"width\": 12, \"height\": 6, \"properties\": {\"metrics\": [[\"CWAgent\", \"mem_used_percent\", \"InstanceId\", \"${WebInstance}\"]], \"region\": \"${AWS::Region}\", \"title\": \"EC2 memory % (agent)\", \"view\": \"timeSeries\", \"period\": 60, \"stat\": \"Average\"}}]}"
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "ApplicationURL": {
+      "Value": {
+        "Fn::Sub": "http://${WebInstance.PublicIp}:8080/"
+      }
+    },
+    "InstanceId": {
+      "Value": {
+        "Ref": "WebInstance"
+      }
+    },
+    "LambdaName": {
+      "Value": {
+        "Ref": "OrdersFunction"
+      }
+    },
+    "LogGroup": {
+      "Value": {
+        "Ref": "OrdersLogGroup"
+      }
+    },
+    "EvidenceBucketName": {
+      "Value": {
+        "Ref": "EvidenceBucket"
+      }
+    },
+    "IdleVolumeId": {
+      "Value": {
+        "Ref": "IdleVolume"
+      }
+    },
+    "DashboardName": {
+      "Value": {
+        "Ref": "Dashboard"
+      }
+    },
+    "AlarmName": {
+      "Value": {
+        "Ref": "ErrorAlarm"
+      }
+    }
+  }
+}
