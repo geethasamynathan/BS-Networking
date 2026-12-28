@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EcoSort | Recycling Intake Register</title><link rel="stylesheet" href="styles.css">
+<script defer src="logic.js"></script><script defer src="app.js"></script></head>
+<body><header><div class="shell head"><div class="brand"><span class="mark" aria-hidden="true">E</span><div><strong>EcoSort</strong><small>Recycling intake desk</small></div></div><div class="release">Release <span id="version">Loading…</span></div></div></header>
+<main class="shell"><section class="intro"><div><h1>Material intake register</h1><p class="muted">Record incoming recyclable batches and track sorting progress.</p></div></section>
+<section class="stats" aria-label="Batch statistics"><div><span>Total batches</span><strong id="total">0</strong></div><div><span>Pending sorting</span><strong id="pending">0</strong></div><div><span>Processed</span><strong id="processed">0</strong></div><div><span>Intake weight (kg)</span><strong id="weight">0.00</strong></div></section>
+<div class="layout"><section class="card"><h2>Register a batch</h2><form id="batch-form">
+<label for="batch">Batch ID</label><input id="batch" maxlength="9" placeholder="e.g. RB-101" required pattern="[rR][bB]-[0-9]{3,6}" title="RB- followed by 3 to 6 digits">
+<label for="material">Material category</label><select id="material" required><option value="">Choose a material</option></select>
+<label for="weight-input">Intake weight (kg)</label><input id="weight-input" type="number" min="0.01" max="1000" step="0.01" placeholder="e.g. 25.50" required>
+<button class="primary" type="submit">Register batch</button><p id="message" role="status" aria-live="polite"></p></form>
+<p class="note">Training data only. Records are saved in this browser and not sent to a recycling facility.</p></section>
+<section class="card"><div class="section-head"><h2>Intake batches</h2><label class="filter">Status <select id="filter"><option value="all">All</option><option value="pending">Pending</option><option value="processed">Processed</option></select></label></div>
+<div class="table-wrap"><table><thead><tr><th>Batch / material</th><th>Weight (kg)</th><th>Received</th><th>Status</th><th>Action</th></tr></thead><tbody id="records"></tbody></table></div><p id="empty" class="empty" hidden>No batches match this view.</p></section></div>
+<footer>EcoSort — Synthetic training data</footer></main></body></html>

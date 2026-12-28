@@ -1,0 +1,13 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const E=require('../site/logic.js');
+const input={batch:'rb-101',material:'Paper',weight:'25.50'};
+const now='2030-05-20T10:00:00.000Z';
+test('registers normalized batch with numeric weight without mutating source',()=>{const old=[]; const next=E.register(old,input,'1',now);assert.equal(old.length,0);assert.deepEqual(next[0],{id:'1',batch:'RB-101',material:'Paper',weight:25.5,createdAt:now,status:'pending'});});
+test('rejects duplicate batch IDs even with different case or after processing',()=>{const r=E.register([],input,'1',now);assert.throws(()=>E.register(r,{...input,batch:'RB-101'},'2',now),/already registered/);assert.throws(()=>E.register(E.process(r,'1',now),input,'2',now),/already registered/);});
+test('allows independent batches with the same material and sums weights',()=>{const r=E.register(E.register([],input,'1',now),{...input,batch:'RB-102',weight:'10.25'},'2',now);assert.deepEqual(E.totals(r),{total:2,pending:2,processed:0,weight:35.75});});
+test('validates ID, material and weight including accepted boundaries',()=>{for(const bad of [{batch:'101'},{material:'Food'},...['','0','-1','1000.01','2.345','NaN','1e2'].map(weight=>({weight}))])assert.throws(()=>E.register([],{...input,...bad},'1',now));for(const weight of ['0.01','1000'])assert.equal(E.register([],{...input,weight},'1',now)[0].weight,Number(weight));});
+test('processes a pending batch and retains original intake details',()=>{const r=E.register([],input,'1',now);const next=E.process(r,'1',now);assert.equal(r[0].status,'pending');assert.equal(next[0].status,'processed');assert.equal(next[0].weight,25.5);assert.equal(next[0].processedAt,now);});
+test('rejects unknown or processed records, duplicate internal IDs and bad timestamps',()=>{const r=E.register([],input,'1',now);assert.throws(()=>E.process(r,'missing',now));assert.throws(()=>E.process(E.process(r,'1',now),'1',now));assert.throws(()=>E.register(r,{...input,batch:'RB-102'},'1',now),/ID/);assert.throws(()=>E.register([],input,'1','invalid'),/timestamp/);});
+test('filters pending and processed batches without altering totals',()=>{const r=E.register(E.process(E.register([],input,'1',now),'1',now),{...input,batch:'RB-102',weight:'10.25'},'2',now);assert.equal(E.filter(r,'processed').length,1);assert.equal(E.filter(r,'pending').length,1);assert.equal(E.filter(r,'all').length,2);assert.deepEqual(E.totals(r),{total:2,pending:1,processed:1,weight:35.75});});
