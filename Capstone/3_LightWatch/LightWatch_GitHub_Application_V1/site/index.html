@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LightWatch | Streetlight Maintenance</title><link rel="stylesheet" href="styles.css"><script defer src="logic.js"></script><script defer src="app.js"></script></head>
+<body><header><div class="shell head"><div class="brand"><span class="mark" aria-hidden="true">L</span><div><strong>LightWatch</strong><small>Streetlight maintenance desk</small></div></div><div class="release">Release <span id="version">Loading…</span></div></div></header>
+<main class="shell"><section class="intro"><div><h1>Streetlight fault register</h1><p class="muted">Log a faulty light, track open incidents and record completed repairs.</p></div></section>
+<section class="stats" aria-label="Fault report statistics"><div><span>Total reports</span><strong id="total">0</strong></div><div><span>Open faults</span><strong id="open">0</strong></div><div><span>Resolved</span><strong id="resolved">0</strong></div></section>
+<div class="layout"><section class="card"><h2>Report a fault</h2><form id="fault-form">
+<label for="asset">Streetlight asset ID</label><input id="asset" maxlength="10" placeholder="e.g. SL-101" required pattern="[sS][lL]-[0-9]{3,6}" title="SL- followed by 3 to 6 digits">
+<label for="zone">Maintenance zone</label><select id="zone" required><option value="">Choose a zone</option></select>
+<label for="fault">Fault type</label><select id="fault" required><option value="">Choose a fault</option></select>
+<label for="details">Observation</label><textarea id="details" maxlength="120" placeholder="e.g. Light stays off after dusk" required rows="3"></textarea>
+<button class="primary" type="submit">Submit fault report</button><p id="message" role="status" aria-live="polite"></p></form>
+<p class="note">Training data only. Reports are stored in this browser, not transmitted to a municipal service.</p></section>
+<section class="card"><div class="section-head"><h2>Fault reports</h2><label class="filter">Status <select id="filter"><option value="all">All</option><option value="open">Open</option><option value="resolved">Resolved</option></select></label></div>
+<div class="table-wrap"><table><thead><tr><th>Asset / zone</th><th>Fault / observation</th><th>Reported</th><th>Status</th><th>Action</th></tr></thead><tbody id="records"></tbody></table></div><p id="empty" class="empty" hidden>No fault reports match this view.</p></section></div>
+<footer>LightWatch — Synthetic training data</footer></main></body></html>
