@@ -1,0 +1,13 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const P=require('../site/logic.js');
+const input={job:'pd-101',category:'Training notes',pages:'25'};
+const now='2030-05-20T10:00:00.000Z';
+test('registers normalized job with numeric page count without mutating source',()=>{const old=[];const next=P.register(old,input,'1',now);assert.equal(old.length,0);assert.deepEqual(next[0],{id:'1',job:'PD-101',category:'Training notes',pages:25,createdAt:now,status:'pending'});});
+test('rejects duplicate IDs even with different case or after completion',()=>{const r=P.register([],input,'1',now);assert.throws(()=>P.register(r,{...input,job:'PD-101'},'2',now),/already registered/);assert.throws(()=>P.register(P.complete(r,'1',now),input,'2',now),/already registered/);});
+test('allows independent jobs and sums pages',()=>{const r=P.register(P.register([],input,'1',now),{...input,job:'PD-102',category:'Assignment',pages:'10'},'2',now);assert.deepEqual(P.totals(r),{total:2,pending:2,completed:0,pages:35});});
+test('validates job ID, category and page boundaries',()=>{for(const bad of [{job:'101'},{category:'Invalid'},...['','0','-1','501','2.5','NaN','1e2'].map(pages=>({pages}))])assert.throws(()=>P.register([],{...input,...bad},'1',now));for(const pages of ['1','500'])assert.equal(P.register([],{...input,pages},'1',now)[0].pages,Number(pages));});
+test('completes a pending job and retains original request details',()=>{const r=P.register([],input,'1',now);const next=P.complete(r,'1',now);assert.equal(r[0].status,'pending');assert.equal(next[0].status,'completed');assert.equal(next[0].pages,25);assert.equal(next[0].completedAt,now);});
+test('rejects unknown or completed jobs, duplicate internal IDs and bad timestamps',()=>{const r=P.register([],input,'1',now);assert.throws(()=>P.complete(r,'missing',now));assert.throws(()=>P.complete(P.complete(r,'1',now),'1',now));assert.throws(()=>P.register(r,{...input,job:'PD-102'},'1',now),/ID/);assert.throws(()=>P.register([],input,'1','invalid'),/timestamp/);});
+test('filters pending and completed jobs without altering totals',()=>{const r=P.register(P.complete(P.register([],input,'1',now),'1',now),{...input,job:'PD-102',pages:'10'},'2',now);assert.equal(P.filter(r,'completed').length,1);assert.equal(P.filter(r,'pending').length,1);assert.equal(P.filter(r,'all').length,2);assert.deepEqual(P.totals(r),{total:2,pending:1,completed:1,pages:35});});

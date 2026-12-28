@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrintDesk | Campus Print Queue</title><link rel="stylesheet" href="styles.css">
+<script defer src="logic.js"></script><script defer src="app.js"></script></head>
+<body><header><div class="shell head"><div class="brand"><span class="mark" aria-hidden="true">P</span><div><strong>PrintDesk</strong><small>Campus printing desk</small></div></div><div class="release">Release <span id="version">Loading…</span></div></div></header>
+<main class="shell"><section class="intro"><h1>Print job register</h1><p class="muted">Track incoming document requests and printing progress.</p></section>
+<section class="stats" aria-label="Job statistics"><div><span>Total jobs</span><strong id="total">0</strong></div><div><span>Pending printing</span><strong id="pending">0</strong></div><div><span>Completed</span><strong id="completed">0</strong></div><div><span>Requested pages</span><strong id="pages">0</strong></div></section>
+<div class="layout"><section class="card"><h2>Register a job</h2><form id="job-form">
+<label for="job">Job ID</label><input id="job" maxlength="9" placeholder="e.g. PD-101" required pattern="[pP][dD]-[0-9]{3,6}" title="PD- followed by 3 to 6 digits">
+<label for="category">Document category</label><select id="category" required><option value="">Choose a category</option></select>
+<label for="pages-input">Number of pages</label><input id="pages-input" type="number" min="1" max="500" step="1" placeholder="e.g. 25" required>
+<button class="primary" type="submit">Register job</button><p id="message" role="status" aria-live="polite"></p></form>
+<p class="note">Training data only. Jobs are saved in this browser; no documents are uploaded or sent for printing.</p></section>
+<section class="card"><div class="section-head"><h2>Print queue</h2><label class="filter">Status <select id="filter"><option value="all">All</option><option value="pending">Pending</option><option value="completed">Completed</option></select></label></div>
+<div class="table-wrap"><table><thead><tr><th>Job / category</th><th>Pages</th><th>Requested</th><th>Status</th><th>Action</th></tr></thead><tbody id="records"></tbody></table></div><p id="empty" class="empty" hidden>No jobs match this view.</p></section></div>
+<footer>PrintDesk — Synthetic training data</footer></main></body></html>
